@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "ZIEGLER Campus",
+      "hasCanvas": false,
+      "bodyTextLen": 21,
+      "bodyTextHash": "26dfb3b76c542d667146d58f8f7af4c46b7cb9e6042a044ccbd4d9a486c3b432",
+      "bodyTextPrefix": "Lageplan wird geladen",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "ZIEGLER Campus",
+      "hasCanvas": false,
+      "bodyTextLen": 392,
+      "bodyTextHash": "08100985f34d72db917533d5f91aaa6534b1144ba1d7660c34b5d413be41d3e1",
+      "bodyTextPrefix": "ZIEGLER Campus Giengen Lageplan Personen Gebäude35 Etagen2 Tisch",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
