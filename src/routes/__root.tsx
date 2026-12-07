@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { BgStyleSwitcher } from "@/components/bg-style-switcher";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "ZIEGLER Campus";
@@ -34,6 +35,7 @@ export const Route = createRootRoute({
         <HeadContent />
       </head>
       <body>
+        <BgStyleSwitcher />
         <PreviewHostBridge />
         <AuthProvider>
           <Outlet />

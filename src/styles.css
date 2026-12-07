@@ -1,3 +1,73 @@
+﻿@import "tailwindcss";
+
+:root,
+[data-bg-style="slate"] {
+  --app-bg: #eef2f6;
+  --app-surface: rgba(255, 255, 255, 0.88);
+  --app-border: #cbd5e1;
+  --app-ink: #0f172a;
+  --app-muted: #475569;
+  --canvas-bg: #f8fafc;
+  --canvas-grid: rgba(100, 116, 139, 0.14);
+  --canvas-grid-size: 20px;
+}
+
+[data-bg-style="blueprint"] {
+  --app-bg: #e6eff8;
+  --app-surface: rgba(255, 255, 255, 0.9);
+  --app-border: #93c5fd;
+  --app-ink: #0c2340;
+  --app-muted: #335c81;
+  --canvas-bg: #f0f7ff;
+  --canvas-grid: rgba(37, 99, 235, 0.14);
+  --canvas-grid-size: 24px;
+}
+
+[data-bg-style="warm"] {
+  --app-bg: #f4efe6;
+  --app-surface: rgba(255, 252, 247, 0.9);
+  --app-border: #d6cbb9;
+  --app-ink: #292524;
+  --app-muted: #57534e;
+  --canvas-bg: #faf7f2;
+  --canvas-grid: rgba(120, 113, 108, 0.12);
+  --canvas-grid-size: 20px;
+}
+
+[data-bg-style="dark"] {
+  --app-bg: #111827;
+  --app-surface: rgba(17, 24, 39, 0.9);
+  --app-border: #334155;
+  --app-ink: #f1f5f9;
+  --app-muted: #94a3b8;
+  --canvas-bg: #0b1120;
+  --canvas-grid: rgba(148, 163, 184, 0.12);
+  --canvas-grid-size: 24px;
+}
+
+body {
+  background-color: var(--app-bg);
+  color: var(--app-ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* 可用于侧边栏、顶部栏、工具栏的半透明面板 */
+.ui-panel {
+  background-color: var(--app-surface);
+  border-color: var(--app-border);
+  color: var(--app-ink);
+  backdrop-filter: blur(8px);
+}
+
+/* 可用于平面图/楼层画布的底纹背景 */
+.ui-canvas-bg {
+  background-color: var(--canvas-bg);
+  background-image:
+    linear-gradient(to right, var(--canvas-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--canvas-grid) 1px, transparent 1px);
+  background-size: var(--canvas-grid-size) var(--canvas-grid-size);
+}
+
 .safe-b {
   padding-bottom: env(safe-area-inset-bottom);
 }
