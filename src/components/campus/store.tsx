@@ -1,5 +1,13 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { loadCampus, saveCampus, seedCampus, type Campus } from "@/lib/campus";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { isCampus, loadCampus, saveCampus, seedCampus, type Campus } from "@/lib/campus";
 
 type View = "map" | "people";
 
@@ -43,7 +51,8 @@ export function CampusProvider({ children }: { children: ReactNode }) {
   campusRef.current = campus;
 
   useEffect(() => {
-    setCampus(loadCampus());
+    const bootstrap = (window as Window & { __CAMPUS_BOOTSTRAP__?: unknown }).__CAMPUS_BOOTSTRAP__;
+    setCampus(isCampus(bootstrap) ? bootstrap : loadCampus());
     setReady(true);
   }, []);
 
@@ -160,7 +169,9 @@ export function CampusProvider({ children }: { children: ReactNode }) {
 
   if (!ready) {
     return (
-      <div className="grid h-dvh place-items-center bg-bg text-sm text-muted">Lageplan wird geladen</div>
+      <div className="grid h-dvh place-items-center bg-bg text-sm text-muted">
+        Lageplan wird geladen
+      </div>
     );
   }
 

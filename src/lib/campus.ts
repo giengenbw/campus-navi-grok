@@ -156,10 +156,34 @@ function seedG1(): Floor {
         person: null,
         capacity: null,
       },
-      desk("desk-g1-01", "Tisch 01", 6, 16, person("Jianao Li", "jianao.li@ziegler.de", "334", "Einkauf")),
-      desk("desk-g1-02", "Tisch 02", 18, 16, person("Lena Hoffmann", "lena.hoffmann@ziegler.de", "335", "Einkauf")),
-      desk("desk-g1-03", "Tisch 03", 30, 16, person("Tim Berger", "tim.berger@ziegler.de", "336", "Einkauf")),
-      desk("desk-g1-04", "Tisch 04", 42, 16, person("Sara Novak", "sara.novak@ziegler.de", "337", "Disposition")),
+      desk(
+        "desk-g1-01",
+        "Tisch 01",
+        6,
+        16,
+        person("Jianao Li", "jianao.li@ziegler.de", "334", "Einkauf"),
+      ),
+      desk(
+        "desk-g1-02",
+        "Tisch 02",
+        18,
+        16,
+        person("Lena Hoffmann", "lena.hoffmann@ziegler.de", "335", "Einkauf"),
+      ),
+      desk(
+        "desk-g1-03",
+        "Tisch 03",
+        30,
+        16,
+        person("Tim Berger", "tim.berger@ziegler.de", "336", "Einkauf"),
+      ),
+      desk(
+        "desk-g1-04",
+        "Tisch 04",
+        42,
+        16,
+        person("Sara Novak", "sara.novak@ziegler.de", "337", "Disposition"),
+      ),
       desk("desk-g1-05", "Tisch 05", 6, 40, null, "shared"),
       desk("desk-g1-06", "Tisch 06", 18, 40, null, "shared"),
       desk("desk-g1-07", "Tisch 07", 30, 40, null, "shared"),
@@ -232,19 +256,23 @@ export function isCampus(value: unknown): value is Campus {
   );
 }
 
-export function loadCampus(): Campus {
+export function loadCampus(fallback: Campus = seedCampus()): Campus {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return seedCampus();
+    if (!raw) return fallback;
     const parsed: unknown = JSON.parse(raw);
-    return isCampus(parsed) ? parsed : seedCampus();
+    return isCampus(parsed) ? parsed : fallback;
   } catch {
-    return seedCampus();
+    return fallback;
   }
 }
 
 export function saveCampus(campus: Campus): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(campus));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(campus));
+  } catch {
+    // Storage can be blocked for local files; the current session remains editable.
+  }
 }
 
 export function campusStats(campus: Campus) {
@@ -314,7 +342,12 @@ export function mapBuilding(campus: Campus, id: string, fn: (b: Building) => Bui
   return { ...campus, buildings: campus.buildings.map((b) => (b.id === id ? fn(b) : b)) };
 }
 
-export function mapFloor(campus: Campus, bid: string, fid: string, fn: (f: Floor) => Floor): Campus {
+export function mapFloor(
+  campus: Campus,
+  bid: string,
+  fid: string,
+  fn: (f: Floor) => Floor,
+): Campus {
   return mapBuilding(campus, bid, (b) => ({
     ...b,
     floors: b.floors.map((f) => (f.id === fid ? fn(f) : f)),

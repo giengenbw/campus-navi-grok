@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -12,12 +19,18 @@ import {
   LayoutGrid,
   MousePointer2,
   Plus,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   Redo2,
   RotateCcw,
   RotateCw,
   Square,
   Trash2,
   Undo2,
+  UserMinus,
+  UserPlus,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -45,7 +58,12 @@ import {
 } from "@/lib/campus";
 import { useCampus } from "@/components/campus/store";
 import { Button, Field, Modal } from "@/components/campus/ui";
-import { bindDrag, clientToPercent, Viewport, type ViewportHandle } from "@/components/campus/viewport";
+import {
+  bindDrag,
+  clientToPercent,
+  Viewport,
+  type ViewportHandle,
+} from "@/components/campus/viewport";
 
 const WORLD_W = 1200;
 const WORLD_H = 800;
@@ -78,6 +96,8 @@ export function Studio() {
   const [snap, setSnap] = useState(true);
   const [multi, setMulti] = useState(false);
   const [zoomLabel, setZoomLabel] = useState(100);
+  const [floorPanelOpen, setFloorPanelOpen] = useState(true);
+  const [inspectorOpen, setInspectorOpen] = useState(true);
   const [addFloorOpen, setAddFloorOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const viewRef = useRef<ViewportHandle>(null);
@@ -252,63 +272,79 @@ export function Studio() {
             {entry.name}
           </button>
         ))}
-        {!building.floors.length && <span className="self-center text-sm text-muted">Noch keine Etage</span>}
+        {!building.floors.length && (
+          <span className="self-center text-sm text-muted">Noch keine Etage</span>
+        )}
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <aside className="hidden w-52 shrink-0 flex-col border-r border-line bg-surface lg:flex">
-          <div className="border-b border-line px-3 py-3 text-sm font-medium">Etagen</div>
-          <div className="min-h-0 flex-1 overflow-auto p-2">
-            {building.floors.map((entry, index) => (
-              <div key={entry.id} className={floor?.id === entry.id ? "rounded-sm bg-bg" : ""}>
-                <button
-                  type="button"
-                  onClick={() => setFloorId(entry.id)}
-                  className="w-full px-2 py-2 text-left"
-                >
-                  <span className="block text-sm font-medium">{entry.name}</span>
-                  <span className="text-xs text-muted">
-                    {entry.items.filter((item) => item.kind === "desk").length} Tische
-                  </span>
-                </button>
-                {floor?.id === entry.id && (
-                  <div className="flex gap-1 px-1 pb-2">
-                    <Button
-                      size="icon"
-                      aria-label="Etage nach oben"
-                      onClick={() =>
-                        commit((c) =>
-                          mapBuilding(c, building.id, (b) => ({
-                            ...b,
-                            floors: moveInList(b.floors, index, -1),
-                          })),
-                        )
-                      }
-                    >
-                      <span className="text-xs">↑</span>
-                    </Button>
-                    <Button
-                      size="icon"
-                      aria-label="Etage nach unten"
-                      onClick={() =>
-                        commit((c) =>
-                          mapBuilding(c, building.id, (b) => ({
-                            ...b,
-                            floors: moveInList(b.floors, index, 1),
-                          })),
-                        )
-                      }
-                    >
-                      <span className="text-xs">↓</span>
-                    </Button>
-                  </div>
-                )}
-              </div>
-            ))}
-            {!building.floors.length && (
-              <p className="px-2 py-3 text-sm text-muted">Legen Sie die erste Etage an.</p>
-            )}
+        <aside
+          className={`hidden shrink-0 flex-col border-r border-line bg-surface transition-[width] lg:flex ${floorPanelOpen ? "lg:w-52" : "lg:w-12"}`}
+        >
+          <div className="flex h-12 shrink-0 items-center justify-between border-b border-line px-2">
+            {floorPanelOpen && <span className="pl-1 text-sm font-medium">Etagen</span>}
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label={floorPanelOpen ? "Etagenleiste einklappen" : "Etagenleiste ausklappen"}
+              onClick={() => setFloorPanelOpen((open) => !open)}
+            >
+              {floorPanelOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
+            </Button>
           </div>
+          {floorPanelOpen && (
+            <div className="min-h-0 flex-1 overflow-auto p-2">
+              {building.floors.map((entry, index) => (
+                <div key={entry.id} className={floor?.id === entry.id ? "rounded-sm bg-bg" : ""}>
+                  <button
+                    type="button"
+                    onClick={() => setFloorId(entry.id)}
+                    className="w-full px-2 py-2 text-left"
+                  >
+                    <span className="block text-sm font-medium">{entry.name}</span>
+                    <span className="text-xs text-muted">
+                      {entry.items.filter((item) => item.kind === "desk").length} Tische
+                    </span>
+                  </button>
+                  {floor?.id === entry.id && (
+                    <div className="flex gap-1 px-1 pb-2">
+                      <Button
+                        size="icon"
+                        aria-label="Etage nach oben"
+                        onClick={() =>
+                          commit((c) =>
+                            mapBuilding(c, building.id, (b) => ({
+                              ...b,
+                              floors: moveInList(b.floors, index, -1),
+                            })),
+                          )
+                        }
+                      >
+                        <span className="text-xs">↑</span>
+                      </Button>
+                      <Button
+                        size="icon"
+                        aria-label="Etage nach unten"
+                        onClick={() =>
+                          commit((c) =>
+                            mapBuilding(c, building.id, (b) => ({
+                              ...b,
+                              floors: moveInList(b.floors, index, 1),
+                            })),
+                          )
+                        }
+                      >
+                        <span className="text-xs">↓</span>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {!building.floors.length && (
+                <p className="px-2 py-3 text-sm text-muted">Legen Sie die erste Etage an.</p>
+              )}
+            </div>
+          )}
         </aside>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -340,12 +376,21 @@ export function Studio() {
                 >
                   <Copy size={16} />
                 </Button>
-                <Button size="icon" variant="danger" aria-label="Etage löschen" onClick={() => setConfirmDelete(true)}>
+                <Button
+                  size="icon"
+                  variant="danger"
+                  aria-label="Etage löschen"
+                  onClick={() => setConfirmDelete(true)}
+                >
                   <Trash2 size={16} />
                 </Button>
               </div>
               <div className="flex gap-1 overflow-x-auto border-b border-line px-2 py-2">
-                <ToolButton active={tool === "select"} label="Wählen" onClick={() => setTool("select")}>
+                <ToolButton
+                  active={tool === "select"}
+                  label="Wählen"
+                  onClick={() => setTool("select")}
+                >
                   <MousePointer2 size={16} />
                 </ToolButton>
                 <ToolButton active={tool === "desk"} label="Tisch" onClick={() => setTool("desk")}>
@@ -354,7 +399,11 @@ export function Studio() {
                 <ToolButton active={tool === "room"} label="Raum" onClick={() => setTool("room")}>
                   <DoorOpen size={16} />
                 </ToolButton>
-                <ToolButton active={tool === "zone"} label="Bereich" onClick={() => setTool("zone")}>
+                <ToolButton
+                  active={tool === "zone"}
+                  label="Bereich"
+                  onClick={() => setTool("zone")}
+                >
                   <LayoutGrid size={16} />
                 </ToolButton>
                 <ToolButton active={snap} label="Raster" onClick={() => setSnap((v) => !v)}>
@@ -369,7 +418,12 @@ export function Studio() {
                 <Button size="icon" aria-label="Wiederholen" disabled={!canRedo} onClick={redo}>
                   <Redo2 size={16} />
                 </Button>
-                <Button size="icon" aria-label="Auswahl kopieren" disabled={!selected.length} onClick={() => duplicateIds(selected)}>
+                <Button
+                  size="icon"
+                  aria-label="Auswahl kopieren"
+                  disabled={!selected.length}
+                  onClick={() => duplicateIds(selected)}
+                >
                   <Copy size={16} />
                 </Button>
                 {selected.length > 1 &&
@@ -419,7 +473,11 @@ export function Studio() {
                         const activeTool = toolRef.current;
                         if (activeTool !== "select") {
                           if (item.kind === "zone" && activeTool !== "zone") {
-                            const point = clientToPercent(event.currentTarget, event.clientX, event.clientY);
+                            const point = clientToPercent(
+                              event.currentTarget,
+                              event.clientX,
+                              event.clientY,
+                            );
                             event.stopPropagation();
                             event.preventDefault();
                             if (point) place(activeTool, point.x, point.y);
@@ -428,9 +486,11 @@ export function Studio() {
                           setTool("select");
                         }
                         const coarse =
-                          typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+                          typeof window !== "undefined" &&
+                          window.matchMedia("(pointer: coarse)").matches;
                         const already = selectedRef.current.includes(item.id);
-                        const extend = event.shiftKey || event.metaKey || event.ctrlKey || multiRef.current;
+                        const extend =
+                          event.shiftKey || event.metaKey || event.ctrlKey || multiRef.current;
                         if (!already && !extend && coarse) {
                           event.stopPropagation();
                           const sx = event.clientX;
@@ -447,7 +507,10 @@ export function Studio() {
                           const up = () => {
                             window.removeEventListener("pointermove", move);
                             window.removeEventListener("pointerup", up);
-                            if (!moved) setSelected(extend ? toggleId(selectedRef.current, item.id) : [item.id]);
+                            if (!moved)
+                              setSelected(
+                                extend ? toggleId(selectedRef.current, item.id) : [item.id],
+                              );
                           };
                           window.addEventListener("pointermove", move);
                           window.addEventListener("pointerup", up);
@@ -465,7 +528,9 @@ export function Studio() {
                         }
                         setSelected(ids);
                         const starts = new Map(
-                          floor.items.filter((row) => ids.includes(row.id)).map((row) => [row.id, { x: row.x, y: row.y }]),
+                          floor.items
+                            .filter((row) => ids.includes(row.id))
+                            .map((row) => [row.id, { x: row.x, y: row.y }]),
                         );
                         bindDrag(event, {
                           onStart: beginGesture,
@@ -478,8 +543,16 @@ export function Studio() {
                                   if (!start) return row;
                                   return {
                                     ...row,
-                                    x: clamp(snapValue(start.x + dx, snapRef.current), 0, 100 - row.w),
-                                    y: clamp(snapValue(start.y + dy, snapRef.current), 0, 100 - row.h),
+                                    x: clamp(
+                                      snapValue(start.x + dx, snapRef.current),
+                                      0,
+                                      100 - row.w,
+                                    ),
+                                    y: clamp(
+                                      snapValue(start.y + dy, snapRef.current),
+                                      0,
+                                      100 - row.h,
+                                    ),
                                   };
                                 }),
                               })),
@@ -510,8 +583,16 @@ export function Studio() {
                                   row.id === item.id
                                     ? {
                                         ...row,
-                                        w: clamp(snapValue(start.w + dx, snapRef.current), 4, 100 - row.x),
-                                        h: clamp(snapValue(start.h + dy, snapRef.current), 4, 100 - row.y),
+                                        w: clamp(
+                                          snapValue(start.w + dx, snapRef.current),
+                                          4,
+                                          100 - row.x,
+                                        ),
+                                        h: clamp(
+                                          snapValue(start.h + dy, snapRef.current),
+                                          4,
+                                          100 - row.y,
+                                        ),
                                       }
                                     : row,
                                 ),
@@ -526,19 +607,36 @@ export function Studio() {
                 </Viewport>
                 <div className="pointer-events-none absolute inset-0">
                   <div className="pointer-events-auto absolute top-3 right-3 flex gap-1">
-                    <Button size="icon" aria-label="Verkleinern" onClick={() => viewRef.current?.zoomBy(0.85)}>
+                    <Button
+                      size="icon"
+                      aria-label="Verkleinern"
+                      onClick={() => viewRef.current?.zoomBy(0.85)}
+                    >
                       <ZoomOut size={18} />
                     </Button>
-                    <Button className="min-w-16 tabular-nums" onClick={() => viewRef.current?.fit()}>
+                    <Button
+                      className="min-w-16 tabular-nums"
+                      onClick={() => viewRef.current?.fit()}
+                    >
                       {zoomLabel}%
                     </Button>
-                    <Button size="icon" aria-label="Vergrößern" onClick={() => viewRef.current?.zoomBy(1.18)}>
+                    <Button
+                      size="icon"
+                      aria-label="Vergrößern"
+                      onClick={() => viewRef.current?.zoomBy(1.18)}
+                    >
                       <ZoomIn size={18} />
                     </Button>
                   </div>
                   {tool !== "select" && (
                     <p className="pointer-events-none absolute bottom-3 left-3 rounded-sm bg-surface/90 px-2 py-1 text-xs text-muted">
-                      Auf den Plan tippen, um {tool === "desk" ? "einen Tisch" : tool === "room" ? "einen Raum" : "einen Bereich"} zu setzen
+                      Auf den Plan tippen, um{" "}
+                      {tool === "desk"
+                        ? "einen Tisch"
+                        : tool === "room"
+                          ? "einen Raum"
+                          : "einen Bereich"}{" "}
+                      zu setzen
                     </p>
                   )}
                 </div>
@@ -548,7 +646,9 @@ export function Studio() {
             <div className="grid flex-1 place-items-center px-6 text-center">
               <div>
                 <p className="font-medium">Noch keine Etage</p>
-                <p className="mt-1 text-sm text-muted">Jede Ebene bekommt eigene Tische, Räume und Bereiche.</p>
+                <p className="mt-1 text-sm text-muted">
+                  Jede Ebene bekommt eigene Tische, Räume und Bereiche.
+                </p>
                 <Button className="mt-4" variant="primary" onClick={() => setAddFloorOpen(true)}>
                   <Plus size={18} /> Etage anlegen
                 </Button>
@@ -558,19 +658,46 @@ export function Studio() {
         </div>
 
         <aside
-          className={`overflow-auto border-line bg-surface ${
-            selectedItems.length ? "max-h-[46%] border-t lg:max-h-none lg:w-80 lg:shrink-0 lg:border-t-0 lg:border-l" : "hidden lg:block lg:w-80 lg:shrink-0 lg:border-l"
-          }`}
+          className={
+            inspectorOpen
+              ? `overflow-auto border-line bg-surface ${selectedItems.length ? "max-h-[46%] border-t lg:max-h-none lg:w-80 lg:shrink-0 lg:border-t-0 lg:border-l" : "hidden lg:flex lg:w-80 lg:shrink-0 lg:flex-col lg:border-l"}`
+              : "hidden w-12 shrink-0 flex-col items-center border-l border-line bg-surface lg:flex"
+          }
         >
-          {floor && (
-            <Inspector
-              floor={floor}
-              items={selectedItems}
-              onChange={(id, recipe) => updateItem(id, recipe)}
-              onDelete={() => removeIds(selected)}
-              onDuplicate={() => duplicateIds(selected)}
-              onAlign={align}
-            />
+          {inspectorOpen ? (
+            <>
+              <div className="flex h-12 items-center justify-between border-b border-line px-3">
+                <span className="text-sm font-medium">Details</span>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label="Details einklappen"
+                  onClick={() => setInspectorOpen(false)}
+                >
+                  <PanelRightClose size={18} />
+                </Button>
+              </div>
+              {floor && (
+                <Inspector
+                  floor={floor}
+                  items={selectedItems}
+                  onChange={(id, recipe) => updateItem(id, recipe)}
+                  onDelete={() => removeIds(selected)}
+                  onDuplicate={() => duplicateIds(selected)}
+                  onAlign={align}
+                />
+              )}
+            </>
+          ) : (
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label="Details ausklappen"
+              className="mt-1"
+              onClick={() => setInspectorOpen(true)}
+            >
+              <PanelRightOpen size={18} />
+            </Button>
           )}
         </aside>
       </div>
@@ -581,13 +708,17 @@ export function Studio() {
         onClose={() => setAddFloorOpen(false)}
         onCreate={(name) => {
           const next = { id: uid(), name, items: [] };
-          commit((c) => mapBuilding(c, building.id, (b) => ({ ...b, floors: [...b.floors, next] })));
+          commit((c) =>
+            mapBuilding(c, building.id, (b) => ({ ...b, floors: [...b.floors, next] })),
+          );
           setFloorId(next.id);
           toast.success("Etage angelegt");
         }}
       />
       <Modal open={confirmDelete} title="Etage löschen?" onClose={() => setConfirmDelete(false)}>
-        <p className="text-sm text-muted">Tische, Räume und Zuordnungen dieser Etage werden entfernt.</p>
+        <p className="text-sm text-muted">
+          Tische, Räume und Zuordnungen dieser Etage werden entfernt.
+        </p>
         <div className="mt-4 flex justify-end gap-2">
           <Button onClick={() => setConfirmDelete(false)}>Abbrechen</Button>
           <Button
@@ -743,9 +874,12 @@ function Inspector({
     return (
       <div className="grid gap-3 p-4">
         <div>
-          <h3 className="font-semibold">{items.length ? `${items.length} ausgewählt` : floor.name}</h3>
+          <h3 className="font-semibold">
+            {items.length ? `${items.length} ausgewählt` : floor.name}
+          </h3>
           <p className="text-sm text-muted">
-            {desks.length} Tische · {taken} belegt · {floor.items.filter((item) => item.kind === "room").length} Räume
+            {desks.length} Tische · {taken} belegt ·{" "}
+            {floor.items.filter((item) => item.kind === "room").length} Räume
           </p>
         </div>
         {items.length > 1 && (
@@ -766,8 +900,8 @@ function Inspector({
         )}
         {!items.length && (
           <p className="text-sm text-muted">
-            Tisch, Raum oder Bereich wählen und auf den Plan tippen. Auf dem Handy zuerst antippen, dann ziehen.
-            Umschalt und Ziehen markiert mehrere.
+            Tisch, Raum oder Bereich wählen und auf den Plan tippen. Auf dem Handy zuerst antippen,
+            dann ziehen. Umschalt und Ziehen markiert mehrere.
           </p>
         )}
       </div>
@@ -798,6 +932,7 @@ function ItemForm({
 }) {
   const [name, setName] = useState(item.name);
   const [who, setWho] = useState(item.person ?? emptyPerson());
+  const [personOpen, setPersonOpen] = useState(Boolean(item.person));
   const kindLabel = item.kind === "desk" ? "Tisch" : item.kind === "room" ? "Raum" : "Bereich";
 
   return (
@@ -825,7 +960,10 @@ function ItemForm({
             value={item.mode}
             className="h-11 w-full rounded-sm border border-line bg-surface px-3 text-sm"
             onChange={(event) =>
-              onChange((current) => ({ ...current, mode: event.target.value === "shared" ? "shared" : "fixed" }))
+              onChange((current) => ({
+                ...current,
+                mode: event.target.value === "shared" ? "shared" : "fixed",
+              }))
             }
           >
             <option value="fixed">Festplatz</option>
@@ -851,44 +989,92 @@ function ItemForm({
           <legend className="text-xs font-medium text-muted">
             {item.kind === "room" ? "Verantwortlich" : "Mitarbeiter"}
           </legend>
-          <Field
-            label="Name"
-            value={who.name}
-            onChange={(event) => setWho({ ...who, name: event.target.value })}
-            onBlur={() => onChange((current) => ({ ...current, person: cleanPerson(who) }))}
-          />
-          <Field
-            label="E-Mail"
-            value={who.email}
-            inputMode="email"
-            onChange={(event) => setWho({ ...who, email: event.target.value })}
-            onBlur={() => onChange((current) => ({ ...current, person: cleanPerson(who) }))}
-          />
-          <Field
-            label="Telefon"
-            value={who.phone}
-            inputMode="tel"
-            onChange={(event) => setWho({ ...who, phone: event.target.value })}
-            onBlur={() => onChange((current) => ({ ...current, person: cleanPerson(who) }))}
-          />
-          <Field
-            label="Team"
-            value={who.team}
-            onChange={(event) => setWho({ ...who, team: event.target.value })}
-            onBlur={() => onChange((current) => ({ ...current, person: cleanPerson(who) }))}
-          />
-          {item.person && (
-            <Button variant="ghost" onClick={() => { setWho(emptyPerson()); onChange((current) => ({ ...current, person: null })); }}>
-              Zuordnung lösen
+          {!personOpen ? (
+            <Button
+              onClick={() => {
+                setWho(emptyPerson());
+                setPersonOpen(true);
+              }}
+            >
+              <UserPlus size={16} /> Person hinzufügen
             </Button>
+          ) : (
+            <>
+              <Field
+                label="Name"
+                value={who.name}
+                onChange={(event) => setWho({ ...who, name: event.target.value })}
+                onBlur={() => onChange((current) => ({ ...current, person: cleanPerson(who) }))}
+              />
+              <Field
+                label="E-Mail"
+                value={who.email}
+                inputMode="email"
+                onChange={(event) => setWho({ ...who, email: event.target.value })}
+                onBlur={() => onChange((current) => ({ ...current, person: cleanPerson(who) }))}
+              />
+              <Field
+                label="Telefon"
+                value={who.phone}
+                inputMode="tel"
+                onChange={(event) => setWho({ ...who, phone: event.target.value })}
+                onBlur={() => onChange((current) => ({ ...current, person: cleanPerson(who) }))}
+              />
+              <Field
+                label="Team"
+                value={who.team}
+                onChange={(event) => setWho({ ...who, team: event.target.value })}
+                onBlur={() => onChange((current) => ({ ...current, person: cleanPerson(who) }))}
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    const person = cleanPerson(who);
+                    if (!person) {
+                      toast.error("Bitte mindestens ein Personenfeld ausfüllen");
+                      return;
+                    }
+                    onChange((current) => ({ ...current, person }));
+                    setPersonOpen(false);
+                    toast.success("Person gespeichert");
+                  }}
+                >
+                  Person speichern
+                </Button>
+                {item.person ? (
+                  <Button
+                    variant="danger"
+                    onClick={() => {
+                      setWho(emptyPerson());
+                      setPersonOpen(false);
+                      onChange((current) => ({ ...current, person: null }));
+                      toast.success("Person entfernt");
+                    }}
+                  >
+                    <UserMinus size={16} /> Person löschen
+                  </Button>
+                ) : (
+                  <Button onClick={() => setPersonOpen(false)}>Abbrechen</Button>
+                )}
+              </div>
+            </>
           )}
         </fieldset>
       )}
       <div className="flex flex-wrap gap-1">
-        <Button size="icon" aria-label="Nach links drehen" onClick={() => onChange((current) => rotated(current, -1))}>
+        <Button
+          size="icon"
+          aria-label="Nach links drehen"
+          onClick={() => onChange((current) => rotated(current, -1))}
+        >
           <RotateCcw size={16} />
         </Button>
-        <Button size="icon" aria-label="Nach rechts drehen" onClick={() => onChange((current) => rotated(current, 1))}>
+        <Button
+          size="icon"
+          aria-label="Nach rechts drehen"
+          onClick={() => onChange((current) => rotated(current, 1))}
+        >
           <RotateCw size={16} />
         </Button>
         <Button
@@ -957,7 +1143,12 @@ function AddFloorDialog({
           onClose();
         }}
       >
-        <Field label="Name" value={name} onChange={(event) => setName(event.target.value)} autoFocus />
+        <Field
+          label="Name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          autoFocus
+        />
         <div className="flex flex-wrap gap-2">
           {FLOOR_NAMES.map((entry) => (
             <button

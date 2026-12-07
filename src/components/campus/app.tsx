@@ -7,6 +7,7 @@ import { SiteMap } from "@/components/campus/site-map";
 import { Studio } from "@/components/campus/studio";
 import { PeopleDirectory } from "@/components/campus/people";
 import { Button, Modal } from "@/components/campus/ui";
+import { createCampusHtml } from "@/lib/campus-html-export";
 
 export function CampusApp() {
   return (
@@ -18,15 +19,8 @@ export function CampusApp() {
 }
 
 function Shell() {
-  const {
-    campus,
-    view,
-    setView,
-    buildingId,
-    closeBuilding,
-    openBuilding,
-    replaceCampus,
-  } = useCampus();
+  const { campus, view, setView, buildingId, closeBuilding, openBuilding, replaceCampus } =
+    useCampus();
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
@@ -45,18 +39,50 @@ function Shell() {
     setSearchOpen(false);
   };
 
-  const exportFile = () => {
-    const blob = new Blob([JSON.stringify(campus, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
+  // Keep the editable JSON backup and shareable standalone HTML report distinct.
+  const downloadExport = (content: string, type: string, filename: string) => {
+    const url = URL.createObjectURL(new Blob([content], { type }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "ziegler-campus.json";
+    link.download = filename;
     link.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     menuRef.current?.removeAttribute("open");
   };
-
-  const title = building ? `${building.code}${building.name ? ` · ${building.name}` : ""}` : view === "people" ? "Mitarbeiter" : "Lageplan";
+  const exportJson = () =>
+    downloadExport(JSON.stringify(campus, null, 2), "application/json", "ziegler-campus.json");
+  const exportHtml = () =>
+    downloadExport(createCampusHtml(campus), "text/html;charset=utf-8", "ziegler-campus.html");
+  const exportOfflineApp = async () => {
+    menuRef.current?.removeAttribute("open");
+    try {
+      let template: string;
+      if (window.location.protocol === "file:") {
+        template = document.documentElement.outerHTML;
+      } else {
+        const response = await fetch("/ziegler-campus-offline.html");
+        if (!response.ok) throw new Error("Offline-Vorlage konnte nicht geladen werden");
+        template = await response.text();
+      }
+      const marker = /<script id="campus-bootstrap">[\s\S]*?<\/script>/;
+      const payload = JSON.stringify(campus).replace(/</g, "\\u003c");
+      if (!marker.test(template)) throw new Error("Startdatenfeld in Offline-Vorlage fehlt");
+      const page = template.replace(
+        marker,
+        `<script id="campus-bootstrap">window.__CAMPUS_BOOTSTRAP__ = ${payload};</script>`,
+      );
+      downloadExport(page, "text/html;charset=utf-8", "ziegler-campus-offline.html");
+      toast.success("Komplette Offline-App heruntergeladen");
+    } catch (error) {
+      console.error("[campus-export] offline app export failed", error);
+      toast.error("Offline-App konnte nicht exportiert werden");
+    }
+  };
+  const title = building
+    ? `${building.code}${building.name ? ` · ${building.name}` : ""}`
+    : view === "people"
+      ? "Mitarbeiter"
+      : "Lageplan";
 
   return (
     <div className="safe-b flex h-dvh flex-col bg-bg text-ink">
@@ -105,7 +131,9 @@ function Shell() {
             <div className="flex items-center gap-2 px-3 py-2 md:px-4">
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-muted">Albert Ziegler GmbH</p>
-                <h1 className="truncate text-base font-semibold tracking-tight md:text-lg">{title}</h1>
+                <h1 className="truncate text-base font-semibold tracking-tight md:text-lg">
+                  {title}
+                </h1>
               </div>
               <div className="relative hidden w-80 md:block">
                 <SearchField query={query} setQuery={setQuery} />
@@ -126,9 +154,15 @@ function Shell() {
                 <summary className="flex h-11 items-center rounded-sm border border-line bg-surface px-3 text-sm font-medium">
                   Daten
                 </summary>
-                <div className="shadow-panel absolute right-0 z-40 mt-1 w-52 rounded-md border border-line bg-surface p-1">
-                  <MenuButton onClick={exportFile}>
-                    <Download size={16} /> Export
+                <div className="shadow-panel absolute right-0 z-40 mt-1 w-64 rounded-md border border-line bg-surface p-1">
+                  <MenuButton onClick={exportOfflineApp}>
+                    <Download size={16} /> Komplette Offline-App
+                  </MenuButton>
+                  <MenuButton onClick={exportHtml}>
+                    <Download size={16} /> Export als HTML
+                  </MenuButton>
+                  <MenuButton onClick={exportJson}>
+                    <Download size={16} /> Datensicherung (JSON)
                   </MenuButton>
                   <MenuButton
                     onClick={() => {
@@ -321,7 +355,11 @@ function Stat({ label, value }: { label: string; value: number | string }) {
 
 function MenuButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex h-11 w-full items-center gap-2 rounded-sm px-2 text-left text-sm">
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex h-11 w-full items-center gap-2 rounded-sm px-2 text-left text-sm"
+    >
       {children}
     </button>
   );

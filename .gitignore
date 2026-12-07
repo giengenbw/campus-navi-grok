@@ -3,3 +3,5 @@ node_modules/
 .github_repo
 .env
 .env.*
+/public/ziegler-campus-offline.html
+/.grok/offline-build/

@@ -7,6 +7,9 @@
     "nf3": "0.3.17"
   },
   "scripts": {
+    "predev": "npm run build:offline",
+    "prebuild": "npm run build:offline",
+    "build:offline": "node scripts/with-app-env.mjs node scripts/build-offline-app.mjs",
     "dev": "node scripts/with-app-env.mjs vite dev --host 0.0.0.0 --port 8080",
     "build": "node scripts/with-app-env.mjs vite build && npm run db:migrate",
     "db:migrate": "node scripts/migrate.mjs",
