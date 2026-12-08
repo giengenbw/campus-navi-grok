@@ -7,13 +7,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { isCampus, loadCampus, saveCampus, seedCampus, type Campus } from "@/lib/campus";
+import { persistCampus, resolvePersistedCampus, seedCampus, type Campus } from "@/lib/campus";
 
 type View = "map" | "people";
 
 type Store = {
   campus: Campus;
   ready: boolean;
+  storageBlocked: boolean;
   canUndo: boolean;
   canRedo: boolean;
   commit: (recipe: (campus: Campus) => Campus) => void;
@@ -39,6 +40,7 @@ const Ctx = createContext<Store | null>(null);
 export function CampusProvider({ children }: { children: ReactNode }) {
   const [campus, setCampus] = useState<Campus>(seedCampus);
   const [ready, setReady] = useState(false);
+  const [storageBlocked, setStorageBlocked] = useState(false);
   const [tick, setTick] = useState(0);
   const [view, setView] = useState<View>("map");
   const [buildingId, setBuildingId] = useState<string | null>(null);
@@ -51,13 +53,13 @@ export function CampusProvider({ children }: { children: ReactNode }) {
   campusRef.current = campus;
 
   useEffect(() => {
-    const bootstrap = (window as Window & { __CAMPUS_BOOTSTRAP__?: unknown }).__CAMPUS_BOOTSTRAP__;
-    setCampus(isCampus(bootstrap) ? bootstrap : loadCampus());
+    setCampus(resolvePersistedCampus());
     setReady(true);
   }, []);
 
   useEffect(() => {
-    if (ready) saveCampus(campus);
+    if (!ready) return;
+    setStorageBlocked(!persistCampus(campus));
   }, [campus, ready]);
 
   const bump = () => setTick((t) => t + 1);
@@ -139,6 +141,7 @@ export function CampusProvider({ children }: { children: ReactNode }) {
     () => ({
       campus,
       ready,
+      storageBlocked,
       canUndo: past.current.length > 0,
       canRedo: future.current.length > 0,
       commit,
@@ -164,7 +167,7 @@ export function CampusProvider({ children }: { children: ReactNode }) {
     }),
     // tick refreshes undo flags after ref mutations
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [campus, ready, tick, view, buildingId, floorId, focusId],
+    [campus, ready, storageBlocked, tick, view, buildingId, floorId, focusId],
   );
 
   if (!ready) {

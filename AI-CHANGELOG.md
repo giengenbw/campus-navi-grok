@@ -2,6 +2,14 @@
 
 This file records intentional product and code changes for future AI contributors. Add a dated entry when changing the UI system, data format, or export behavior.
 
+## 2026-12-08 — Offline HTML keeps edits after close
+
+- `Komplette Offline-App` now stamps `window.__CAMPUS_EXPORT_ID__` next to the embedded campus snapshot.
+- Reopening that same file loads the browser cache for its export id, instead of always restoring the embedded snapshot. A newly exported file gets a new id, so it still opens with the data from export time and does not reuse another file's cache.
+- The website editor continues to use `ziegler-campus-v2`. Offline files use `ziegler-campus-file-cache-v1`, keyed by export id (latest 12 files).
+- If the browser blocks storage, the sidebar says `Nicht gespeichert` and a toast tells the user to export the offline app again before closing.
+- Already downloaded HTML files still contain the old script. Users must export `Komplette Offline-App` once more; edits made in that new file persist across close and reopen on the same browser.
+
 ## 2026-12-07 — Professional palette and standalone HTML export
 
 - Centralized Tailwind color, font, shadow, and focus-ring tokens in `src/styles.css` under `@theme`. Update the theme tokens there rather than adding one-off colors in JSX.

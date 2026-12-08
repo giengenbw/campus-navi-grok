@@ -267,12 +267,103 @@ export function loadCampus(fallback: Campus = seedCampus()): Campus {
   }
 }
 
-export function saveCampus(campus: Campus): void {
+export function saveCampus(campus: Campus): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(campus));
+    return true;
   } catch {
     // Storage can be blocked for local files; the current session remains editable.
+    return false;
   }
+}
+
+const EXPORT_CACHE_KEY = "ziegler-campus-file-cache-v1";
+const MAX_CACHED_EXPORTS = 12;
+
+type CampusWindow = Window & {
+  __CAMPUS_BOOTSTRAP__?: unknown;
+  __CAMPUS_EXPORT_ID__?: unknown;
+};
+
+type ExportCache = {
+  files: Record<string, Campus>;
+  order: string[];
+};
+
+function emptyExportCache(): ExportCache {
+  return { files: {}, order: [] };
+}
+
+function readExportCache(): ExportCache {
+  try {
+    const raw = localStorage.getItem(EXPORT_CACHE_KEY);
+    if (!raw) return emptyExportCache();
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return emptyExportCache();
+    const record = parsed as { files?: unknown; order?: unknown };
+    const files: Record<string, Campus> = {};
+    if (record.files && typeof record.files === "object") {
+      for (const [id, value] of Object.entries(record.files)) {
+        if (isCampus(value)) files[id] = value;
+      }
+    }
+    const order = Array.isArray(record.order)
+      ? record.order.filter((id): id is string => typeof id === "string" && id in files)
+      : Object.keys(files);
+    return { files, order };
+  } catch {
+    return emptyExportCache();
+  }
+}
+
+export function readCampusExportId(): string | null {
+  if (typeof window === "undefined") return null;
+  const value = (window as CampusWindow).__CAMPUS_EXPORT_ID__;
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+export function readCampusBootstrap(): Campus | null {
+  if (typeof window === "undefined") return null;
+  const value = (window as CampusWindow).__CAMPUS_BOOTSTRAP__;
+  return isCampus(value) ? value : null;
+}
+
+export function loadCachedExport(exportId: string): Campus | null {
+  return readExportCache().files[exportId] ?? null;
+}
+
+export function saveCachedExport(exportId: string, campus: Campus): boolean {
+  try {
+    const cache = readExportCache();
+    cache.files[exportId] = campus;
+    cache.order = [exportId, ...cache.order.filter((id) => id !== exportId)].slice(
+      0,
+      MAX_CACHED_EXPORTS,
+    );
+    for (const id of Object.keys(cache.files)) {
+      if (!cache.order.includes(id)) delete cache.files[id];
+    }
+    localStorage.setItem(EXPORT_CACHE_KEY, JSON.stringify(cache));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Offline HTML embeds the export snapshot plus a stable file id.
+// Edits for that id win on the next open; a newly exported file has a new id,
+// so it still opens with its own snapshot instead of another file's cache.
+export function resolvePersistedCampus(): Campus {
+  const exportId = readCampusExportId();
+  const bootstrap = readCampusBootstrap();
+  if (exportId) return loadCachedExport(exportId) ?? bootstrap ?? loadCampus();
+  return bootstrap ?? loadCampus();
+}
+
+export function persistCampus(campus: Campus): boolean {
+  const exportId = readCampusExportId();
+  if (exportId) return saveCachedExport(exportId, campus);
+  return saveCampus(campus);
 }
 
 export function campusStats(campus: Campus) {

@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Building2, Download, Map, Search, Upload, Users, X } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { campusStats, isCampus, searchCampus, seedCampus } from "@/lib/campus";
@@ -19,8 +19,16 @@ export function CampusApp() {
 }
 
 function Shell() {
-  const { campus, view, setView, buildingId, closeBuilding, openBuilding, replaceCampus } =
-    useCampus();
+  const {
+    campus,
+    view,
+    setView,
+    buildingId,
+    closeBuilding,
+    openBuilding,
+    replaceCampus,
+    storageBlocked,
+  } = useCampus();
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
@@ -30,6 +38,13 @@ function Shell() {
   const hits = searchCampus(campus, query);
   const building = campus.buildings.find((entry) => entry.id === buildingId) ?? null;
   const showSearch = searchOpen || query.length > 0;
+
+  useEffect(() => {
+    if (!storageBlocked) return;
+    toast.error(
+      "Speichern ist blockiert. Bitte die Offline-App erneut exportieren, bevor Sie die Datei schließen.",
+    );
+  }, [storageBlocked]);
 
   const go = (hit: (typeof hits)[number]) => {
     if (hit.type === "building") openBuilding(hit.building.id);
@@ -67,12 +82,14 @@ function Shell() {
       const marker = /<script id="campus-bootstrap">[\s\S]*?<\/script>/;
       const payload = JSON.stringify(campus).replace(/</g, "\\u003c");
       if (!marker.test(template)) throw new Error("Startdatenfeld in Offline-Vorlage fehlt");
+      const exportId = crypto.randomUUID();
       const page = template.replace(
         marker,
-        `<script id="campus-bootstrap">window.__CAMPUS_BOOTSTRAP__ = ${payload};</script>`,
+        `<script id="campus-bootstrap">window.__CAMPUS_BOOTSTRAP__ = ${payload};window.__CAMPUS_EXPORT_ID__ = ${JSON.stringify(exportId)};</script>`,
       );
-      downloadExport(page, "text/html;charset=utf-8", "ziegler-campus-offline.html");
-      toast.success("Komplette Offline-App heruntergeladen");
+      const file = /^<!doctype/i.test(page) ? page : `<!doctype html>\n${page}`;
+      downloadExport(file, "text/html;charset=utf-8", "ziegler-campus-offline.html");
+      toast.success("Offline-App gespeichert. Änderungen bleiben auf diesem Computer erhalten.");
     } catch (error) {
       console.error("[campus-export] offline app export failed", error);
       toast.error("Offline-App konnte nicht exportiert werden");
@@ -122,7 +139,9 @@ function Shell() {
             <Stat label="Etagen" value={stats.floors} />
             <Stat label="Tische" value={stats.desks} />
             <Stat label="Belegt" value={`${stats.occupancy}%`} />
-            <p className="pt-2 text-xs text-rail-fg/60">Automatisch gespeichert</p>
+            <p className="pt-2 text-xs text-rail-fg/60">
+              {storageBlocked ? "Nicht gespeichert" : "Automatisch gespeichert"}
+            </p>
           </div>
         </aside>
 
