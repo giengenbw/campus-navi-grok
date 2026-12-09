@@ -1,6 +1,24 @@
-# ZIEGLER Campus Navi
+<p align="center">
+  <img src="assets/logo.png" alt="ZIEGLER Campus Navi" width="128" />
+</p>
 
-Web application for the site map, floors, desks, and people directory of Werk Giengen at Albert Ziegler GmbH. Campus data stays in the browser.
+<h1 align="center">ZIEGLER Campus Navi</h1>
+
+<p align="center">Web application for the site map, floors, desks, and people directory of Werk Giengen at Albert Ziegler GmbH. Campus data stays in the browser.</p>
+
+<p align="center">
+  <a href="#readme-en"><img alt="English" src="https://img.shields.io/badge/English-EN-0F766E?style=for-the-badge" /></a>
+  <a href="#readme-de"><img alt="Deutsch" src="https://img.shields.io/badge/Deutsch-DE-0F766E?style=for-the-badge" /></a>
+  <a href="#readme-zh"><img alt="中文" src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-ZH-0F766E?style=for-the-badge" /></a>
+</p>
+
+<p align="center">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-React-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+  <img alt="version" src="https://img.shields.io/badge/version-n%2Fa-0F172A?style=flat-square" />
+  <img alt="status" src="https://img.shields.io/badge/status-internal-B45309?style=flat-square" />
+</p>
+
+<a id="readme-en"></a>
 
 ## English
 
@@ -72,6 +90,8 @@ Other scripts in `package.json`:
 - Clearing site data, changing browser, or copying only the HTML file to another computer falls back to the snapshot that was inside the file at export time.
 - There is no root `LICENSE` file. Do not assume the code may be reused under an open-source license.
 
+<a id="readme-de"></a>
+
 ## Deutsch
 
 ### Überblick
@@ -141,6 +161,8 @@ Weitere Skripte in `package.json`:
 - Der JSON-Import prüft die grundlegende Campus-Form. Er ist keine vollständige Prüfung der Felder oder Zuordnungen.
 - Werden Websitedaten gelöscht, der Browser gewechselt oder nur die HTML-Datei auf einen anderen Rechner kopiert, gilt die Momentaufnahme, die beim Export in der Datei stand.
 - Eine `LICENSE`-Datei im Stammverzeichnis fehlt. Eine Nutzung unter einer Open-Source-Lizenz ist nicht anzunehmen.
+
+<a id="readme-zh"></a>
 
 ## 中文
 
