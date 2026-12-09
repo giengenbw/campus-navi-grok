@@ -1,405 +1,213 @@
 # ZIEGLER Campus Navi
 
-**面向 Albert Ziegler GmbH 工厂园区的交互式数字导览与办公空间管理工具。**
+Web application for the site map, floors, desks, and people directory of Werk Giengen at Albert Ziegler GmbH. Campus data stays in the browser.
 
-ZIEGLER Campus Navi 是一个基于 Web 的园区可视化应用，用于查看工厂建筑布局、浏览楼层平面图、维护办公桌位与房间信息，并快速查找员工及其所在位置。项目当前以 **Werk Giengen** 为默认示例园区，支持在浏览器中编辑园区数据，并通过 JSON 文件进行导入和导出。
+## English
 
-> 本项目当前提供的是园区地图与空间信息管理能力。默认数据用于演示和初始化；正式使用前，请根据实际园区布局、建筑、楼层和人员信息进行核对与替换。
+### Overview
 
----
+ZIEGLER Campus Navi shows a two-dimensional site map, opens a building onto its floors, and keeps desks, rooms, and zones with the people assigned to them. The default site in the built-in seed data is Werk Giengen. The page language is German (`html lang="de"`).
 
-## 目录
+Edits are stored in the browser. Publishing the application does not by itself give every user the same campus database. The seed footprints and sample people are starting data, not a confirmed drawing or directory.
 
-- [项目概览](#项目概览)
-- [核心功能](#核心功能)
-- [应用界面与操作](#应用界面与操作)
-- [技术架构](#技术架构)
-- [项目结构](#项目结构)
-- [运行环境](#运行环境)
-- [本地开发](#本地开发)
-- [构建与质量检查](#构建与质量检查)
-- [数据模型与存储](#数据模型与存储)
-- [数据导入与导出](#数据导入与导出)
-- [部署说明](#部署说明)
-- [当前范围与注意事项](#当前范围与注意事项)
-- [后续可扩展方向](#后续可扩展方向)
-- [许可证](#许可证)
+### What it does
 
-## 项目概览
+- Site map with pan, zoom, and an arrange mode (`Anordnen`) for building position and size.
+- Buildings have a code, a name, and floors. The floor studio edits items of kind `desk`, `room`, or `zone`, including position, size, and rotation.
+- A desk is `fixed` (`Festplatz`) or `shared` (`Flexplatz`). A person record has name, email, phone, and team. A room can store a capacity.
+- `Personen` searches people and jumps to the matching desk. `Freie Plätze` lists unassigned desks.
+- Undo and redo apply to campus edits. The header shows whether the browser saved the data.
+- The `Daten` menu exports `ziegler-campus.json`, exports an HTML snapshot, imports JSON (this replaces the campus currently in the browser), loads the sample plan, and can download `ziegler-campus-offline.html`.
+- The web app persists to `localStorage` key `ziegler-campus-v2`. A downloaded offline HTML file uses `ziegler-campus-file-cache-v1` plus a file id, so later edits in that file stay in that browser until site data is cleared. A newly exported file gets a new id.
 
-| 项目 | 说明 |
-|---|---|
-| 项目名称 | ZIEGLER Campus Navi |
-| 项目类型 | Web 园区导航 / 办公空间可视化管理 |
-| 默认园区 | Werk Giengen |
-| 主要语言 | TypeScript、TSX、CSS |
-| 前端框架 | React 19 |
-| 应用框架 | TanStack Start / TanStack Router |
-| 构建工具 | Vite |
-| 样式方案 | Tailwind CSS 4 |
-| 图标 | Lucide React |
-| 当前数据存储 | 浏览器 Local Storage |
-| 部署配置 | Vercel（Nitro Vercel preset） |
+The shell includes platform modules for authentication, database connectors, and WebRTC. The campus screen at `/` reads and writes the browser store described above. Those extra modules are not a shared campus directory.
 
-### 设计目标
+### Repository layout
 
-- **直观定位：** 通过园区总览和楼层平面图快速理解空间位置。
-- **信息集中：** 将建筑、楼层、工位、房间和人员信息组织在统一的数据结构中。
-- **易于维护：** 提供可视化编辑操作，减少直接修改数据文件的需要。
-- **便于迁移：** 支持将园区数据导出为 JSON，也可从 JSON 文件恢复数据。
-- **跨设备访问界面：** 采用响应式布局，适配桌面浏览器和移动端屏幕。
+- `src/components/campus/` — `app.tsx`, `site-map.tsx`, `studio.tsx`, `people.tsx`, `store.tsx`, `viewport.tsx`, `ui.tsx`
+- `src/lib/campus.ts` — types, seed footprints, search, statistics, storage keys
+- `src/lib/campus-html-export.ts` — HTML export
+- `src/routes/` — TanStack Router root and index route
+- `src/lib/auth/`, `src/lib/app-data/`, `src/lib/multiplayer/` — platform infrastructure
+- `scripts/` — dev wrapper, offline build, migration, tests
+- `package.json`, `vite.config.ts`, `vercel.json`, `startup.sh`
 
-## 核心功能
+### Requirements
 
-### 1. 园区总平面图
+- Node.js 22 is the version named in the existing project notes. `package.json` does not set an `engines` field.
+- npm, using the checked-in `package-lock.json`.
+- A current Chrome, Edge, Firefox, or Safari.
 
-- 以二维平面视图展示园区建筑及其相对位置。
-- 建筑使用独立编号和名称标识。
-- 支持缩放和平移，便于查看园区整体布局及局部区域。
-- 可进入指定建筑，继续查看其楼层和内部空间。
-- 提供建筑新增与布局调整入口。
+The UI stack is React 19, TypeScript, TanStack Router / TanStack Start, Vite, and Tailwind CSS 4.
 
-### 2. 建筑与楼层管理
-
-- 创建建筑并设置建筑编号、名称。
-- 在建筑中新增和维护楼层。
-- 在楼层之间切换，查看不同楼层的空间布局。
-- 支持调整建筑在园区地图中的位置和尺寸。
-- 可对楼层进行排序等管理操作。
-
-### 3. 楼层平面图编辑
-
-楼层编辑器用于维护建筑内部的空间元素。当前数据模型包含以下类型：
-
-| 空间类型 | 用途 | 主要信息 |
-|---|---|---|
-| 工位（Desk） | 员工固定工位或共享工位 | 名称、位置、尺寸、分配模式、人员 |
-| 房间（Room） | 会议室、专注室等 | 名称、位置、尺寸、容量 |
-| 区域（Zone） | 部门或功能区域的空间标识 | 名称、位置、尺寸 |
-
-编辑器围绕平面布局提供空间元素的创建、选择和调整能力。可结合界面中的编辑工具维护元素位置、大小及相关属性。
-
-### 4. 员工目录与位置查询
-
-- 提供独立的人员目录视图。
-- 支持按姓名、邮箱、电话、团队、建筑、楼层及工位信息筛选。
-- 从人员列表可直接跳转到对应建筑、楼层和工位。
-- 可切换查看当前未分配人员的空闲工位。
-- 支持从顶部全局搜索入口查找建筑、楼层、工位及人员相关信息。
-
-### 5. 工位分配与空间统计
-
-- 支持固定工位（Fixed）和共享工位（Shared）两种分配模式。
-- 工位可关联人员资料，包括姓名、邮箱、电话和团队。
-- 房间可维护容纳人数等容量信息。
-- 园区概览显示建筑数、楼层数、工位数和工位占用率等统计信息。
-
-### 6. 数据维护
-
-- 编辑操作自动保存到当前浏览器的 Local Storage。
-- 支持导出完整园区数据为 JSON 文件。
-- 支持从 JSON 文件导入园区数据。
-- 提供加载示例数据的功能。
-- 数据编辑状态支持撤销与重做（具体操作范围以当前编辑器实现为准）。
-
-## 应用界面与操作
-
-### 园区地图
-
-1. 打开应用后进入园区总览。
-2. 点击建筑可进入对应建筑。
-3. 使用缩放和平移查看地图细节。
-4. 需要调整布局时，启用“Anordnen（排列）”模式。
-5. 在编辑完成后退出排列模式。
-
-### 建筑与楼层
-
-1. 在园区地图中选择建筑。
-2. 进入建筑详情后选择需要查看的楼层。
-3. 在楼层平面图中选择工位、房间或区域。
-4. 根据需要新增空间元素或维护其属性。
-5. 使用楼层导航切换到其他楼层。
-
-### 人员查找
-
-1. 进入“Personen（人员）”视图。
-2. 输入姓名、电话、团队或位置关键词。
-3. 选择搜索结果，即可跳转至对应工位。
-4. 切换到“Freie Plätze（空闲工位）”可查看未分配的工位。
-
-### 数据备份
-
-建议在批量修改园区布局或人员信息之前，先通过“Daten → Export”导出一份 JSON 备份。
-
----
-
-## 技术架构
-
-项目采用 React + TypeScript 构建前端应用，并使用 TanStack Start 提供路由和应用运行框架。
-
-| 层次 | 技术 / 模块 | 职责 |
-|---|---|---|
-| UI 层 | React 19 | 组件化界面与交互 |
-| 类型系统 | TypeScript | 园区、建筑、楼层、空间元素和人员的数据类型 |
-| 路由层 | TanStack Router / Start | 页面路由与应用入口 |
-| 样式层 | Tailwind CSS 4 | 响应式布局与视觉样式 |
-| 图标层 | Lucide React | 地图、建筑、人员及操作图标 |
-| 状态管理 | React Context + Hooks | 园区状态、编辑状态和视图状态 |
-| 本地持久化 | Local Storage | 保存当前浏览器中的园区数据 |
-| 通知反馈 | Sonner | 操作成功、错误及提示消息 |
-| 构建与部署 | Vite、Nitro、Vercel | 开发服务器、生产构建与部署 |
-
-### 数据流概述
-
-```text
-用户操作
-   │
-   ▼
-React 页面与交互组件
-   │
-   ▼
-Campus Store（园区状态）
-   │
-   ├── 园区地图 / 建筑 / 楼层 / 人员目录
-   │
-   ├── 编辑、撤销与重做
-   │
-   ▼
-Campus 数据模型
-   │
-   ├── Local Storage（自动保存）
-   │
-   └── JSON 文件（导入 / 导出）
-```
-
-## 项目结构
-
-以下为主要业务代码及工程配置的目录说明：
-
-```text
-campus-navi-grok/
-├── public/
-│   ├── favicon.svg                 # 应用图标
-│   ├── og.jpg                      # 社交分享预览图
-│   └── __grok/                     # 平台提供的 PWA 相关资源
-│
-├── src/
-│   ├── components/
-│   │   ├── campus/
-│   │   │   ├── app.tsx             # 应用主框架、导航、全局搜索和数据操作
-│   │   │   ├── site-map.tsx        # 园区总平面图
-│   │   │   ├── studio.tsx          # 建筑及楼层空间编辑器
-│   │   │   ├── people.tsx          # 员工目录与空闲工位列表
-│   │   │   ├── store.tsx           # 园区状态、持久化、撤销与重做
-│   │   │   ├── viewport.tsx        # 平面视图缩放、平移及拖动交互
-│   │   │   └── ui.tsx              # 通用按钮、表单字段和弹窗
-│   │   └── preview-host-bridge.tsx # 预览环境通信桥接组件
-│   │
-│   ├── lib/
-│   │   ├── campus.ts               # 核心类型、示例数据、搜索与统计逻辑
-│   │   ├── auth/                   # 平台认证基础设施
-│   │   ├── app-data/               # 平台连接器数据基础设施
-│   │   └── multiplayer/            # WebRTC 点对点通信基础模块
-│   │
-│   ├── routes/
-│   │   ├── __root.tsx              # 应用根布局与 HTML 文档配置
-│   │   └── index.tsx               # 主页面路由
-│   │
-│   ├── router.tsx                  # TanStack Router 配置
-│   ├── routeTree.gen.ts            # 自动生成的路由树
-│   └── styles.css                 # 全局样式入口
-│
-├── migrations/                     # 数据库迁移目录
-├── scripts/                        # 构建、迁移、环境与检查脚本
-├── server/                         # 服务端中间件
-├── screenshots/                    # 项目截图资源
-├── package.json                    # 依赖及 npm 脚本
-├── vite.config.ts                  # Vite / TanStack / Nitro 配置
-├── vercel.json                     # Vercel 安装配置
-└── startup.sh                      # 开发预览启动脚本
-```
-
-> 说明：目录中还包含平台运行环境所需的认证、连接器、预览及部署基础设施。它们不代表当前园区业务已经启用了云端账户体系、在线数据同步或多人协作功能。
-
-## 运行环境
-
-建议使用以下环境：
-
-- **Node.js：** 22.x
-- **npm：** 与项目锁文件兼容的版本
-- **浏览器：** 最新版本的 Chrome、Edge、Firefox 或 Safari
-- **操作系统：** Windows、macOS 或 Linux
-
-## 本地开发
-
-### 1. 获取项目
-
-```bash
-git clone https://github.com/giengenbw/campus-navi-grok.git
-cd campus-navi-grok
-```
-
-### 2. 安装依赖
+### Quick start
 
 ```bash
 npm install
-```
-
-项目使用 npm 和 `package-lock.json` 管理依赖。建议保留锁文件，以便不同环境安装一致的依赖版本。
-
-### 3. 启动开发环境
-
-```bash
 npm run dev
 ```
 
-开发服务器默认监听：
+The dev server listens on port 8080 (`http://localhost:8080`). `npm run dev` first runs `build:offline`.
 
-```text
-http://localhost:8080
+Other scripts in `package.json`:
+
+| Command | Effect |
+|---|---|
+| `npm run build` | Production Vite build, then `npm run db:migrate` |
+| `npm run build:dev` | Vite build in development mode |
+| `npm run preview` | Preview the build |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm test` | Node test runner on the scripts and library tests named in `package.json` |
+| `npm run db:migrate` | Applies `migrations/` when `DATABASE_URL` is set |
+
+`scripts/migrate.mjs` skips the remote migration when `DATABASE_URL` is unset and prints that it is skipping. `startup.sh` starts `npm run dev` only if port 8080 is not already answering; it is a container helper and assumes the working directory `/workspace`.
+
+`vercel.json` sets the install command for a Vercel deployment. A deployment still leaves campus records in each browser unless a separate shared store is added.
+
+### Notes
+
+- Import replaces the campus in the current browser. Export a JSON backup first.
+- JSON import checks the basic campus shape. It is not a full audit of fields or assignments.
+- Clearing site data, changing browser, or copying only the HTML file to another computer falls back to the snapshot that was inside the file at export time.
+- There is no root `LICENSE` file. Do not assume the code may be reused under an open-source license.
+
+## Deutsch
+
+### Überblick
+
+ZIEGLER Campus Navi zeigt einen zweidimensionalen Lageplan, öffnet ein Gebäude auf seine Etagen und hält Arbeitsplätze, Räume und Zonen samt zugeordneter Personen. Der vorgegebene Standort in den mitgelieferten Startdaten ist Werk Giengen. Die Seitensprache ist Deutsch (`html lang="de"`).
+
+Änderungen bleiben im Browser. Die Veröffentlichung der Anwendung erzeugt nicht von selbst für alle Benutzer dieselbe Campus-Datenbank. Die Startumrisse und Beispielpersonen sind Anfangsdaten, keine bestätigte Zeichnung oder ein bestätigtes Verzeichnis.
+
+### Funktionsumfang
+
+- Lageplan mit Verschieben, Zoom und Anordnen-Modus (`Anordnen`) für Position und Größe der Gebäude.
+- Gebäude haben Kennung, Namen und Etagen. Das Etagenstudio bearbeitet Elemente der Art `desk`, `room` oder `zone`, einschließlich Position, Größe und Drehung.
+- Ein Arbeitsplatz ist `fixed` (`Festplatz`) oder `shared` (`Flexplatz`). Ein Personendatensatz enthält Name, E-Mail, Telefon und Team. Ein Raum kann eine Kapazität speichern.
+- `Personen` sucht Personen und springt zum zugehörigen Platz. `Freie Plätze` listet nicht zugeordnete Plätze.
+- Rückgängig und Wiederholen gelten für Campus-Änderungen. Die Kopfzeile zeigt, ob der Browser gespeichert hat.
+- Das Menü `Daten` exportiert `ziegler-campus.json`, exportiert eine HTML-Momentaufnahme, importiert JSON (ersetzt den Campus im aktuellen Browser), lädt den Beispielplan und kann `ziegler-campus-offline.html` herunterladen.
+- Die Webanwendung schreibt in den `localStorage`-Schlüssel `ziegler-campus-v2`. Eine heruntergeladene Offline-HTML-Datei nutzt `ziegler-campus-file-cache-v1` plus eine Dateikennung. Spätere Änderungen an dieser Datei bleiben in diesem Browser, bis die Websitedaten gelöscht werden. Eine neu exportierte Datei erhält eine neue Kennung.
+
+Die Hülle enthält Plattformmodule für Anmeldung, Datenbankanschlüsse und WebRTC. Die Campus-Ansicht unter `/` liest und schreibt den oben beschriebenen Browserspeicher. Diese Zusatzmodule sind kein gemeinsames Campus-Verzeichnis.
+
+### Repository-Struktur
+
+- `src/components/campus/` — `app.tsx`, `site-map.tsx`, `studio.tsx`, `people.tsx`, `store.tsx`, `viewport.tsx`, `ui.tsx`
+- `src/lib/campus.ts` — Typen, Startumrisse, Suche, Kennzahlen, Speicherschlüssel
+- `src/lib/campus-html-export.ts` — HTML-Export
+- `src/routes/` — TanStack-Router-Wurzel und Indexroute
+- `src/lib/auth/`, `src/lib/app-data/`, `src/lib/multiplayer/` — Plattforminfrastruktur
+- `scripts/` — Entwicklungshülle, Offline-Build, Migration, Tests
+- `package.json`, `vite.config.ts`, `vercel.json`, `startup.sh`
+
+### Voraussetzungen
+
+- Node.js 22 ist die in den vorhandenen Projektnotizen genannte Version. `package.json` setzt kein Feld `engines`.
+- npm mit der eingecheckten `package-lock.json`.
+- Ein aktueller Browser: Chrome, Edge, Firefox oder Safari.
+
+Die Oberfläche verwendet React 19, TypeScript, TanStack Router / TanStack Start, Vite und Tailwind CSS 4.
+
+### Schnellstart
+
+```bash
+npm install
+npm run dev
 ```
 
-启动后，在浏览器中打开上述地址即可访问应用。
+Der Entwicklungsserver lauscht auf Port 8080 (`http://localhost:8080`). `npm run dev` führt zuerst `build:offline` aus.
 
-### 4. 停止开发环境
+Weitere Skripte in `package.json`:
 
-在运行开发服务器的终端中按 `Ctrl + C` 即可停止。
+| Befehl | Wirkung |
+|---|---|
+| `npm run build` | Vite-Produktionsbuild, danach `npm run db:migrate` |
+| `npm run build:dev` | Vite-Build im Development-Modus |
+| `npm run preview` | Build-Vorschau |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm test` | Node-Testrunner für die in `package.json` genannten Skript- und Bibliothekstests |
+| `npm run db:migrate` | Wendet `migrations/` an, wenn `DATABASE_URL` gesetzt ist |
 
-## 构建与质量检查
+`scripts/migrate.mjs` überspringt die entfernte Migration, wenn `DATABASE_URL` fehlt, und gibt das Überspringen aus. `startup.sh` startet `npm run dev` nur, wenn Port 8080 noch nicht antwortet. Das Skript ist eine Container-Hilfe und setzt das Arbeitsverzeichnis `/workspace` voraus.
 
-项目在 `package.json` 中提供以下常用命令：
+`vercel.json` setzt den Installationsbefehl für eine Vercel-Bereitstellung. Eine Bereitstellung belässt die Campusdaten weiterhin in jedem Browser, solange kein gemeinsamer Speicher ergänzt wird.
+
+### Hinweise
+
+- Import ersetzt den Campus im aktuellen Browser. Zuvor eine JSON-Sicherung exportieren.
+- Der JSON-Import prüft die grundlegende Campus-Form. Er ist keine vollständige Prüfung der Felder oder Zuordnungen.
+- Werden Websitedaten gelöscht, der Browser gewechselt oder nur die HTML-Datei auf einen anderen Rechner kopiert, gilt die Momentaufnahme, die beim Export in der Datei stand.
+- Eine `LICENSE`-Datei im Stammverzeichnis fehlt. Eine Nutzung unter einer Open-Source-Lizenz ist nicht anzunehmen.
+
+## 中文
+
+### 概述
+
+ZIEGLER Campus Navi 用于查看 Albert Ziegler GmbH 旗下 Werk Giengen 的二维厂区地图、楼层、工位和人员目录。默认种子数据中的园区是 Werk Giengen。页面语言为德文（`html lang="de"`）。
+
+编辑结果保存在浏览器中。仅仅部署应用，并不会让所有用户共享同一份园区数据库。内置建筑轮廓和示例人员是初始数据，不是已经确认的图纸或通讯录。
+
+### 功能
+
+- 园区地图支持平移、缩放，以及调整建筑位置和尺寸的排列模式（`Anordnen`）。
+- 建筑包含编号、名称和楼层。楼层编辑器维护 `desk`、`room` 或 `zone`，包括位置、尺寸和旋转。
+- 工位为 `fixed`（`Festplatz`）或 `shared`（`Flexplatz`）。人员记录包含姓名、电子邮箱、电话和团队。房间可以保存容量。
+- `Personen` 检索人员并跳转到对应工位。`Freie Plätze` 列出未分配工位。
+- 园区编辑支持撤销和重做。页眉会显示浏览器是否已保存。
+- `Daten` 菜单可导出 `ziegler-campus.json`、导出 HTML 快照、导入 JSON（替换当前浏览器中的园区）、加载示例平面图，以及下载 `ziegler-campus-offline.html`。
+- 网页版写入 `localStorage` 键 `ziegler-campus-v2`。下载的离线 HTML 使用 `ziegler-campus-file-cache-v1` 加文件编号，因此该文件之后的修改会留在这台浏览器里，直到清除站点数据。新导出的文件使用新编号。
+
+应用外壳包含认证、数据库连接和 WebRTC 等平台模块。`/` 上的园区界面读写的是上述浏览器存储。这些附加模块并不是共享的园区目录。
+
+### 仓库结构
+
+- `src/components/campus/` — `app.tsx`、`site-map.tsx`、`studio.tsx`、`people.tsx`、`store.tsx`、`viewport.tsx`、`ui.tsx`
+- `src/lib/campus.ts` — 类型、种子轮廓、搜索、统计和存储键
+- `src/lib/campus-html-export.ts` — HTML 导出
+- `src/routes/` — TanStack Router 根路由和首页路由
+- `src/lib/auth/`、`src/lib/app-data/`、`src/lib/multiplayer/` — 平台基础设施
+- `scripts/` — 开发包装、离线构建、迁移和测试
+- `package.json`、`vite.config.ts`、`vercel.json`、`startup.sh`
+
+### 环境要求
+
+- 现有项目说明写的是 Node.js 22。`package.json` 没有设置 `engines`。
+- 使用已检入的 `package-lock.json` 通过 npm 安装。
+- 当前版本的 Chrome、Edge、Firefox 或 Safari。
+
+界面技术为 React 19、TypeScript、TanStack Router / TanStack Start、Vite 和 Tailwind CSS 4。
+
+### 快速开始
+
+```bash
+npm install
+npm run dev
+```
+
+开发服务器监听 8080 端口（`http://localhost:8080`）。`npm run dev` 会先执行 `build:offline`。
+
+`package.json` 中的其他脚本：
 
 | 命令 | 作用 |
 |---|---|
-| `npm run dev` | 启动 Vite 开发环境 |
-| `npm run build` | 执行生产构建，并运行数据库迁移脚本 |
-| `npm run build:dev` | 使用 development 模式构建 |
+| `npm run build` | Vite 生产构建，然后执行 `npm run db:migrate` |
+| `npm run build:dev` | 以 development 模式构建 |
 | `npm run preview` | 预览构建结果 |
-| `npm run typecheck` | 执行 TypeScript 类型检查 |
-| `npm run lint` | 执行 ESLint 检查 |
-| `npm test` | 运行项目测试 |
-| `npm run db:migrate` | 执行数据库迁移 |
-| `npm run check:auth` | 检查认证相关约束 |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm test` | 按 `package.json` 中列出的脚本和库测试运行 Node 测试器 |
+| `npm run db:migrate` | 设置了 `DATABASE_URL` 时应用 `migrations/` |
 
-推荐在提交代码前执行：
+未设置 `DATABASE_URL` 时，`scripts/migrate.mjs` 会跳过远程迁移并打印说明。`startup.sh` 仅在 8080 端口尚未响应时启动 `npm run dev`。它是容器辅助脚本，并假定工作目录为 `/workspace`。
 
-```bash
-npm run typecheck
-npm run lint
-npm test
-npm run build
-```
+`vercel.json` 为 Vercel 部署设置安装命令。在增加独立的共享存储之前，部署后的园区记录仍然留在各个浏览器里。
 
-**构建提示：** `npm run build` 会在 Vite 生产构建后调用 `npm run db:migrate`。当本地未设置 `DATABASE_URL` 时，迁移脚本会按项目逻辑跳过远程数据库迁移。
+### 说明
 
-## 数据模型与存储
-
-### 核心数据结构
-
-园区数据以 `Campus` 为根对象，主要包含：
-
-- `Campus`：园区名称及建筑集合。
-- `Building`：建筑编号、名称、园区坐标、尺寸及楼层集合。
-- `Floor`：楼层名称及空间元素集合。
-- `Item`：工位、房间或区域，包含位置、尺寸、旋转角度和分配信息。
-- `Person`：人员姓名、邮箱、电话及所属团队。
-
-### 本地持久化
-
-当前业务数据使用浏览器 Local Storage 保存，存储键为：
-
-```text
-ziegler-campus-v2
-```
-
-网页版继续使用上面的键。通过“Komplette Offline-App”下载的单文件 HTML 会带上一个文件编号，之后的修改写入：
-
-```text
-ziegler-campus-file-cache-v1
-```
-
-因此同一份离线 HTML 在这台电脑的同一浏览器里关掉再打开，会回到上次编辑，而不是导出时的原始快照。新导出的文件使用新编号，互不影响。已经下载过的旧 HTML 需要重新导出一次才会具备这个缓存。清理站点数据、换浏览器或把文件拷到另一台电脑时，仍以文件里当时导出的快照为准。
-
-这意味着：
-
-- 数据默认保存在当前浏览器和当前站点的本地存储中。
-- 清理浏览器站点数据、切换浏览器或设备，不会自动迁移已有数据。
-- 当前实现不等同于中心化数据库，也不提供跨设备自动同步。
-- 重要数据应定期导出 JSON 备份。
-
-### 示例数据
-
-项目包含用于初始化和演示的园区数据，包括建筑轮廓、部分楼层、工位及示例人员资料。示例数据不应直接视为最新、完整或经正式确认的企业通讯录与建筑图纸。
-
-## 数据导入与导出
-
-### 导出
-
-在应用顶部打开“Daten（数据）”菜单，选择“Export（导出）”。浏览器会下载园区 JSON 文件，默认文件名为：
-
-```text
-ziegler-campus.json
-```
-
-### 导入
-
-1. 打开“Daten（数据）”菜单。
-2. 选择“Import（导入）”。
-3. 选择之前导出的 JSON 文件。
-4. 应用会解析文件并检查基本园区数据结构。
-5. 导入成功后，当前园区数据会被替换。
-
-**重要：** 导入操作会替换当前浏览器中的园区数据。请在导入前备份现有数据。当前校验主要用于确认文件具有基本 Campus 结构，并不等同于对所有字段、业务规则和数据完整性的全面审计。
-
-## 部署说明
-
-项目包含面向 Vercel 的部署配置：
-
-- Vite 负责前端构建。
-- TanStack Start 提供应用路由与服务端运行结构。
-- Nitro 使用 Vercel preset 输出部署产物。
-- `vercel.json` 配置依赖安装命令。
-- `npm run build` 包含项目定义的数据库迁移步骤。
-
-### Vercel 部署建议
-
-1. 将 GitHub 仓库导入 Vercel。
-2. 确认项目使用 Node.js 22 运行环境。
-3. 按实际部署需求配置平台环境变量。
-4. 使用项目已有的安装和构建配置。
-5. 部署完成后检查首页、园区地图、人员目录及数据导入导出流程。
-
-> 当前园区业务数据仍以浏览器 Local Storage 为主。仅部署到 Vercel 并不会自动让不同用户共享同一份园区数据。若需要企业级集中管理，应另行设计并实现服务端数据 API、访问权限和数据库持久化。
-
-## 当前范围与注意事项
-
-- 当前默认园区为 Werk Giengen，建筑初始轮廓和示例楼层数据来自项目内置数据。
-- 人员信息和工位分配需要由使用者按实际情况维护。
-- 浏览器本地存储不适合作为多用户共享的唯一数据源。
-- JSON 导入导出适合备份和迁移，不提供并发编辑冲突处理。
-- 项目仓库包含通用 WebRTC 点对点通信基础模块；当前园区页面是否启用实时协作，不能仅凭该基础模块推断。
-- 认证、数据库和平台连接器相关目录属于工程基础设施；当前 README 所描述的园区业务流程不依赖用户登录。
-
-## 后续可扩展方向
-
-在现有数据模型和界面基础上，可以考虑以下方向：
-
-1. **企业级数据中心：** 将园区数据迁移至 PostgreSQL 等服务端数据库。
-2. **用户权限管理：** 区分管理员、部门负责人和普通员工的可操作范围。
-3. **多人协同编辑：** 支持多个管理员共同维护园区数据，并处理编辑冲突。
-4. **更精细的导航：** 增加楼层间路径、入口、楼梯、电梯和无障碍路线。
-5. **组织架构集成：** 从企业通讯录或 HR 系统同步人员、部门和联系方式。
-6. **工位预订：** 为共享工位增加预约、时间段和使用状态管理。
-7. **数据审计：** 记录园区布局、工位分配和人员信息的修改历史。
-8. **数据校验增强：** 对建筑编号、楼层关系、人员重复分配及空间边界进行更完整的校验。
-
-## 许可证
-
-本仓库目前未在根目录声明明确的开源许可证。未经仓库所有者确认，请不要假定项目代码可按任意开源许可证使用、分发或再授权。
-
----
-
-<p align="center">
-  <strong>ZIEGLER Campus Navi</strong><br />
-  面向园区空间信息的可视化管理与导航工具
-</p>
+- 导入会替换当前浏览器中的园区。请先导出 JSON 备份。
+- JSON 导入只检查基本的园区结构，并不是对全部字段或分配关系的审计。
+- 清除站点数据、更换浏览器，或只把 HTML 文件复制到另一台计算机时，以导出时写在文件里的快照为准。
+- 根目录没有 `LICENSE` 文件。不要假定代码可以按开源许可证使用。
