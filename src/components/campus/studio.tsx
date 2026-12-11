@@ -279,7 +279,7 @@ export function Studio() {
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <aside
-          className={`hidden shrink-0 flex-col border-r border-line bg-surface transition-[width] lg:flex ${floorPanelOpen ? "lg:w-52" : "lg:w-12"}`}
+          className={`hidden shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 lg:flex ${floorPanelOpen ? "lg:w-48" : "lg:w-12"}`}
         >
           <div className="flex h-12 shrink-0 items-center justify-between border-b border-line px-2">
             {floorPanelOpen && <span className="pl-1 text-sm font-medium">Etagen</span>}
@@ -448,6 +448,7 @@ export function Studio() {
                   worldW={WORLD_W}
                   worldH={WORLD_H}
                   fitKey={floor.id}
+                  worldClassName="floor-world"
                   className="h-full w-full"
                   onZoom={(z) => setZoomLabel(Math.round(z * 100))}
                   onTap={(point) => {
@@ -660,7 +661,7 @@ export function Studio() {
         <aside
           className={
             inspectorOpen
-              ? `overflow-auto border-line bg-surface ${selectedItems.length ? "max-h-[46%] border-t lg:max-h-none lg:w-80 lg:shrink-0 lg:border-t-0 lg:border-l" : "hidden lg:flex lg:w-80 lg:shrink-0 lg:flex-col lg:border-l"}`
+              ? `overflow-auto border-line bg-surface ${selectedItems.length ? "max-h-[46%] border-t lg:max-h-none lg:w-64 lg:shrink-0 lg:border-t-0 lg:border-l" : "hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-l"}`
               : "hidden w-12 shrink-0 flex-col items-center border-l border-line bg-surface lg:flex"
           }
         >

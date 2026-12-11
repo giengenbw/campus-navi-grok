@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Building2, Download, Map, Search, Upload, Users, X } from "lucide-react";
+import { Download, Map, Search, Upload, Users, X } from "lucide-react";
+import logo from "../../../assets/logo.png";
 import { Toaster, toast } from "sonner";
 import { campusStats, isCampus, searchCampus, seedCampus } from "@/lib/campus";
 import { CampusProvider, useCampus } from "@/components/campus/store";
@@ -104,17 +105,19 @@ function Shell() {
   return (
     <div className="safe-b flex h-dvh flex-col bg-bg text-ink">
       <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-52 shrink-0 flex-col bg-rail text-rail-fg md:flex">
-          <div className="flex items-center gap-3 px-4 py-5">
-            <div className="grid h-10 w-10 place-items-center rounded-sm bg-accent text-accent-ink">
-              <Building2 size={20} />
-            </div>
+        <aside className="hidden w-60 shrink-0 flex-col border-r border-white/5 bg-rail text-rail-fg md:flex">
+          <div className="flex items-center gap-3 border-b border-white/10 px-4 py-5">
+            <img
+              src={logo}
+              alt=""
+              className="h-11 w-11 rounded-lg object-cover ring-1 ring-white/15"
+            />
             <div>
               <div className="text-sm font-semibold tracking-tight">ZIEGLER</div>
               <div className="text-xs text-rail-fg/70">Campus Giengen</div>
             </div>
           </div>
-          <nav className="grid gap-1 px-3">
+          <nav className="grid gap-1 px-3 py-4">
             <RailButton
               active={!building && view === "map"}
               onClick={() => {
@@ -134,12 +137,20 @@ function Shell() {
               <Users size={18} /> Personen
             </RailButton>
           </nav>
-          <div className="mt-auto grid gap-2 px-4 py-4 text-sm">
-            <Stat label="Gebäude" value={stats.buildings} />
-            <Stat label="Etagen" value={stats.floors} />
-            <Stat label="Tische" value={stats.desks} />
-            <Stat label="Belegt" value={`${stats.occupancy}%`} />
-            <p className="pt-2 text-xs text-rail-fg/60">
+          <div className="mt-auto mx-3 mb-3 rounded-xl border border-white/10 bg-white/5 px-3 py-3">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-rail-muted">
+              Übersicht
+            </p>
+            <div className="grid gap-3 text-sm">
+              <Stat label="Gebäude" value={stats.buildings} />
+              <Stat label="Etagen" value={stats.floors} />
+              <Stat label="Tische" value={stats.desks} />
+              <Stat label="Belegt" value={`${stats.occupancy}%`} />
+            </div>
+            <p className="mt-3 flex items-center gap-2 border-t border-white/10 pt-3 text-xs text-rail-muted">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${storageBlocked ? "bg-amber-400" : "bg-emerald-400"}`}
+              />
               {storageBlocked ? "Nicht gespeichert" : "Automatisch gespeichert"}
             </p>
           </div>
@@ -149,7 +160,9 @@ function Shell() {
           <header className="z-30 border-b border-line bg-surface">
             <div className="flex items-center gap-2 px-3 py-2 md:px-4">
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-muted">Albert Ziegler GmbH</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                  Albert Ziegler GmbH · Giengen
+                </p>
                 <h1 className="truncate text-base font-semibold tracking-tight md:text-lg">
                   {title}
                 </h1>
@@ -355,7 +368,9 @@ function RailButton({
       type="button"
       onClick={onClick}
       className={`flex h-11 items-center gap-2 rounded-sm px-3 text-left text-sm font-medium ${
-        active ? "bg-accent text-accent-ink" : "text-rail-fg/80"
+        active
+          ? "bg-rail-active text-rail-fg shadow-control"
+          : "text-rail-fg/80 hover:bg-white/5 hover:text-rail-fg"
       }`}
     >
       {children}

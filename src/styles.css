@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Shared UI tokens: update this palette instead of scattering colors through components. */
+/* Shared product tokens: keep the enterprise UI and both maps in one palette. */
 @theme {
   --color-bg: var(--app-bg);
   --color-surface: var(--app-surface);
@@ -10,85 +10,129 @@
   --color-line-strong: var(--app-border-strong);
   --color-accent: var(--app-accent);
   --color-accent-ink: var(--app-accent-ink);
-  --color-rail: #202b3c;
-  --color-rail-fg: #f3f6fb;
-  --shadow-panel: 0 12px 32px rgb(15 23 42 / 12%), 0 2px 6px rgb(15 23 42 / 6%);
+  --color-accent-soft: var(--app-accent-soft);
+  --color-ok: var(--app-ok);
+  --color-ok-soft: var(--app-ok-soft);
+  --color-rail: #17283b;
+  --color-rail-active: #243f5c;
+  --color-rail-muted: #a9bacb;
+  --color-rail-fg: #f4f7fb;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --shadow-panel: 0 18px 48px rgb(18 36 56 / 14%), 0 2px 8px rgb(18 36 56 / 6%);
+  --shadow-control: 0 1px 3px rgb(16 35 56 / 10%), 0 0 0 1px rgb(16 35 56 / 6%);
   --font-sans: "Segoe UI", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 :root,
 [data-bg-style="slate"] {
-  --app-bg: #f3f5f8;
-  --app-surface: #ffffff;
-  --app-border: #d7dce4;
-  --app-border-strong: #aab4c2;
-  --app-ink: #202938;
-  --app-muted: #5c6778;
-  --app-accent: #6264a7;
-  --app-accent-ink: #ffffff;
-  --canvas-bg: #f8fafc;
-  --canvas-grid: rgba(100, 116, 139, 0.14);
-  --canvas-grid-size: 20px;
+  --app-bg: #f3f6f9;
+  --app-surface: #fff;
+  --app-border: #dce3eb;
+  --app-border-strong: #bac7d5;
+  --app-ink: #1c2b3a;
+  --app-muted: #607184;
+  --app-accent: #1677d2;
+  --app-accent-ink: #fff;
+  --app-accent-soft: #eaf3fc;
+  --app-ok: #23876c;
+  --app-ok-soft: #e6f3ed;
+  --canvas-bg: #f8fafb;
+  --canvas-grid: rgb(98 123 143 / 11%);
+  --canvas-grid-size: 24px;
+  --site-bg: #eef2ef;
+  --site-road: #fff;
+  --site-road-edge: #e1e7e4;
+  --site-grid: rgb(121 145 129 / 8%);
+  color-scheme: light;
 }
 
 [data-bg-style="blueprint"] {
-  --app-bg: #e6eff8;
-  --app-surface: rgba(255, 255, 255, 0.9);
-  --app-border: #93c5fd;
-  --app-border-strong: #6198ce;
-  --app-ink: #0c2340;
-  --app-muted: #335c81;
-  --app-accent: #315f91;
-  --app-accent-ink: #ffffff;
-  --canvas-bg: #f0f7ff;
-  --canvas-grid: rgba(37, 99, 235, 0.14);
+  --app-bg: #edf4fa;
+  --app-surface: #fff;
+  --app-border: #d0dfec;
+  --app-border-strong: #a9c1d5;
+  --app-ink: #172e43;
+  --app-muted: #526d83;
+  --app-accent: #286fae;
+  --app-accent-ink: #fff;
+  --app-accent-soft: #e2effa;
+  --app-ok: #27866d;
+  --app-ok-soft: #e5f2ec;
+  --canvas-bg: #f4f9fc;
+  --canvas-grid: rgb(40 101 151 / 10%);
   --canvas-grid-size: 24px;
+  --site-bg: #eaf2f8;
+  --site-road: #fff;
+  --site-road-edge: #cfdeea;
+  --site-grid: rgb(54 111 157 / 9%);
+  color-scheme: light;
 }
 
 [data-bg-style="warm"] {
-  --app-bg: #f4efe6;
-  --app-surface: rgba(255, 252, 247, 0.9);
-  --app-border: #d6cbb9;
-  --app-border-strong: #b7a995;
-  --app-ink: #292524;
-  --app-muted: #57534e;
-  --app-accent: #6264a7;
-  --app-accent-ink: #ffffff;
-  --canvas-bg: #faf7f2;
-  --canvas-grid: rgba(120, 113, 108, 0.12);
-  --canvas-grid-size: 20px;
+  --app-bg: #f5f2eb;
+  --app-surface: #fffefa;
+  --app-border: #e1dbcf;
+  --app-border-strong: #c9beab;
+  --app-ink: #2e312f;
+  --app-muted: #686e6c;
+  --app-accent: #236fae;
+  --app-accent-ink: #fff;
+  --app-accent-soft: #e9f1f8;
+  --app-ok: #38836d;
+  --app-ok-soft: #eaf2ed;
+  --canvas-bg: #fcfaf5;
+  --canvas-grid: rgb(105 112 102 / 10%);
+  --canvas-grid-size: 24px;
+  --site-bg: #f1efe8;
+  --site-road: #fffefa;
+  --site-road-edge: #e1ddd2;
+  --site-grid: rgb(123 128 111 / 8%);
+  color-scheme: light;
 }
 
 [data-bg-style="dark"] {
-  --app-bg: #111827;
-  --app-surface: rgba(17, 24, 39, 0.9);
-  --app-border: #334155;
-  --app-border-strong: #64748b;
-  --app-ink: #f1f5f9;
-  --app-muted: #a9b5c5;
-  --app-accent: #9294d2;
-  --app-accent-ink: #16172d;
-  --canvas-bg: #0b1120;
-  --canvas-grid: rgba(148, 163, 184, 0.12);
+  --app-bg: #111b27;
+  --app-surface: #192635;
+  --app-border: #2b3b4b;
+  --app-border-strong: #405466;
+  --app-ink: #edf3f8;
+  --app-muted: #a5b4c3;
+  --app-accent: #64aeef;
+  --app-accent-ink: #10243a;
+  --app-accent-soft: #1e3448;
+  --app-ok: #73c8a9;
+  --app-ok-soft: #203b36;
+  --canvas-bg: #182534;
+  --canvas-grid: rgb(174 197 218 / 9%);
   --canvas-grid-size: 24px;
+  --site-bg: #1b2b34;
+  --site-road: #293d47;
+  --site-road-edge: #3a515c;
+  --site-grid: rgb(196 213 223 / 6%);
+  color-scheme: dark;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--app-bg);
+  background: var(--app-bg);
   color: var(--app-ink);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  line-height: 1.45;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
 }
 
-/* 可用于侧边栏、顶部栏、工具栏的半透明面板 */
 .ui-panel {
   background-color: var(--app-surface);
   border-color: var(--app-border);
   color: var(--app-ink);
-  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-control);
 }
 
-/* 可用于平面图/楼层画布的底纹背景 */
 .ui-canvas-bg {
   background-color: var(--canvas-bg);
   background-image:
@@ -97,9 +141,124 @@ body {
   background-size: var(--canvas-grid-size) var(--canvas-grid-size);
 }
 
+.site-world {
+  background-color: var(--site-bg);
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 0 22.5%,
+      var(--site-road) 22.5% 24.7%,
+      var(--site-road-edge) 24.7% 25%,
+      var(--site-road) 25% 27.2%,
+      transparent 27.2%
+    ),
+    linear-gradient(
+      0deg,
+      transparent 0 56%,
+      var(--site-road) 56% 59%,
+      var(--site-road-edge) 59% 59.35%,
+      var(--site-road) 59.35% 62.4%,
+      transparent 62.4%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 0 63%,
+      var(--site-road) 63% 65%,
+      var(--site-road-edge) 65% 65.3%,
+      var(--site-road) 65.3% 67.2%,
+      transparent 67.2%
+    ),
+    linear-gradient(
+      0deg,
+      transparent 0 28%,
+      var(--site-road) 28% 30%,
+      var(--site-road-edge) 30% 30.3%,
+      var(--site-road) 30.3% 32.2%,
+      transparent 32.2%
+    ),
+    linear-gradient(to right, var(--site-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--site-grid) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    68px 68px,
+    68px 68px;
+  background-position: center;
+}
+
+.floor-world {
+  background-color: var(--canvas-bg);
+  background-image:
+    linear-gradient(to right, var(--canvas-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--canvas-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.map-building {
+  border: 1px solid var(--app-border-strong);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--app-surface) 94%, transparent);
+  box-shadow: 0 2px 6px rgb(33 52 67 / 12%);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.map-building.is-active {
+  z-index: 20;
+  border: 2px solid var(--app-accent);
+  background: color-mix(in srgb, var(--app-surface) 90%, var(--app-accent-soft));
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--app-accent) 15%, transparent),
+    0 8px 18px rgb(20 49 76 / 18%);
+}
+
+.map-building.is-ready:not(.is-active) {
+  border-color: var(--app-ok);
+  background: color-mix(in srgb, var(--app-surface) 92%, var(--app-ok-soft));
+}
+
+.map-building-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 190px;
+  border: 1px solid rgb(210 220 228 / 88%);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--app-surface) 96%, transparent);
+  padding: 3px 7px;
+  color: var(--app-ink);
+  box-shadow: 0 1px 3px rgb(24 43 57 / 14%);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.map-building-label.is-active {
+  border-color: var(--app-accent);
+  color: var(--app-accent);
+}
+
+.map-building-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #9aa8b2;
+}
+
+.map-building-dot.is-ready {
+  background: var(--app-ok);
+}
+
 .safe-b {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
 @layer base {
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -112,5 +271,31 @@ body {
   [role="button"]:focus-visible {
     outline: 2px solid var(--app-accent);
     outline-offset: 2px;
+  }
+
+  button.btn:not(:disabled) {
+    transition:
+      color 140ms ease,
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease,
+      transform 140ms ease;
+  }
+
+  button.btn:not(:disabled):hover {
+    box-shadow: var(--shadow-control);
+  }
+
+  button.btn:not(:disabled):active {
+    transform: translateY(1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -16,7 +16,7 @@ export const Route = createRootRoute({
         name: "description",
         content: "Lageplan, Etagen und Arbeitsplätze für das Werk Giengen der Albert Ziegler GmbH.",
       },
-      { name: "theme-color", content: "#141c24" },
+      { name: "theme-color", content: "#17283b" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },

@@ -2,6 +2,16 @@
 
 This file records intentional product and code changes for future AI contributors. Add a dated entry when changing the UI system, data format, or export behavior.
 
+## 2026-12-11 — Campus map and workspace UI refinement
+
+- Replaced the default purple accent with a restrained blue and green token palette, and kept all four background themes readable across the location map and floor editor.
+- Refined the desktop navigation rail with the Ziegler logo, a clearer active state, grouped campus metrics, and an autosave indicator.
+- Reworked the site plan into a calm schematic campus map with road bands, status-coded building footprints, legible building labels, a location card, and floating zoom controls.
+- Tightened the floor editor sidebars so the plan gets more room, while preserving the existing collapse and reopen controls.
+- Updated the people directory with search, count tabs, responsive profile cards, and direct navigation to a person's place.
+- The site map remains schematic and uses the existing campus coordinates; no external road or geolocation service was added.
+- The standalone offline HTML is built from the same app sources, so regenerate/export it after these source changes to receive the updated UI.
+
 ## 2026-12-08 — Offline HTML keeps edits after close
 
 - `Komplette Offline-App` now stamps `window.__CAMPUS_EXPORT_ID__` next to the embedded campus snapshot.

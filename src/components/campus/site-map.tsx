@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Building2, Plus, Trash2, ZoomIn, ZoomOut } from "lucide-react";
+import { Building2, MapPin, Plus, Trash2, ZoomIn, ZoomOut } from "lucide-react";
 import { toast } from "sonner";
 import { campusStats, clamp, snapValue, uid, type Building } from "@/lib/campus";
 import { useCampus } from "@/components/campus/store";
@@ -49,27 +49,38 @@ export function SiteMap() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <div className="min-w-0">
-          <h2 className="text-lg font-semibold tracking-tight">Werk Giengen</h2>
-          <p className="text-sm text-muted">
-            {stats.buildings} Gebäude · {stats.floors} Etagen · {stats.occupancy}% belegt
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
+            <MapPin size={20} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+              Standortverwaltung
+            </p>
+            <h2 className="truncate text-lg font-semibold tracking-tight">Werk Giengen</h2>
+          </div>
+          <div className="ml-2 hidden h-8 w-px bg-line md:block" />
+          <p className="hidden text-sm text-muted md:block">
+            {stats.buildings} Gebäude <span className="mx-1 text-line-strong">·</span>{" "}
+            {stats.floors} Etagen
+            <span className="mx-1 text-line-strong">·</span> {stats.occupancy}% belegt
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="primary" onClick={() => setAddOpen(true)}>
-            <Plus size={18} />
-            <span className="hidden sm:inline">Gebäude</span>
-          </Button>
           <Button
             variant={edit ? "primary" : "line"}
-            aria-pressed={edit}
             onClick={() => {
               setEdit((v) => !v);
               setSelectedId(null);
             }}
+            aria-pressed={edit}
           >
             {edit ? "Fertig" : "Anordnen"}
+          </Button>
+          <Button variant="primary" onClick={() => setAddOpen(true)}>
+            <Plus size={18} />
+            <span className="hidden sm:inline">Gebäude</span>
           </Button>
         </div>
       </div>
@@ -84,16 +95,24 @@ export function SiteMap() {
           worldW={WORLD_W}
           worldH={WORLD_H}
           fitKey="site"
+          worldClassName="site-world"
           className="h-full w-full"
           onZoom={(z) => setZoomLabel(Math.round(z * 100))}
           onTap={() => {
             if (edit) setSelectedId(null);
           }}
         >
-          <div className="pointer-events-none absolute top-3 left-3 rounded-sm bg-surface/90 px-2 py-1 text-xs font-medium text-muted">
-            Werk Giengen
+          <div className="pointer-events-none absolute top-4 left-4 rounded-xl border border-line bg-surface/95 px-3 py-2.5 shadow-control backdrop-blur-sm">
+            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+              <MapPin size={14} className="text-accent" /> Standortplan
+            </div>
+            <p className="mt-1 text-sm font-semibold text-ink">
+              {selected
+                ? `${selected.code}${selected.name ? ` · ${selected.name}` : ""}`
+                : "Gebäude auswählen"}
+            </p>
+            <p className="text-xs text-muted">{stats.buildings} Gebäude · Schematische Ansicht</p>
           </div>
-          <div className="pointer-events-none absolute top-3 right-3 text-xs font-medium text-muted">Norden</div>
           {campus.buildings.map((building) => {
             const active = selectedId === building.id;
             const livedIn = building.floors.length > 0;
@@ -104,9 +123,7 @@ export function SiteMap() {
                 role="button"
                 tabIndex={0}
                 aria-label={`Gebäude ${building.code}${building.name ? ` ${building.name}` : ""}`}
-                className={`absolute flex items-center justify-center border-2 ${
-                  active ? "z-20 border-accent" : livedIn ? "z-10 border-ok bg-ok-soft" : "z-10 border-ink bg-surface"
-                }`}
+                className={`absolute flex items-center justify-center map-building ${active ? "is-active" : ""} ${livedIn ? "is-ready" : ""} ${edit ? "cursor-grab active:cursor-grabbing" : ""}`}
                 style={{
                   left: `${building.x}%`,
                   top: `${building.y}%`,
@@ -153,8 +170,16 @@ export function SiteMap() {
                   if (event.key === "Enter") openBuilding(building.id);
                 }}
               >
-                <span className="pointer-events-none rounded-sm bg-ink px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-rail-fg">
-                  {building.code}
+                <span
+                  className={`map-building-label pointer-events-none ${active ? "is-active" : ""}`}
+                >
+                  <i className={`map-building-dot ${livedIn ? "is-ready" : ""}`} />
+                  <span>{building.code}</span>
+                  {building.name && building.w >= 10 && (
+                    <span className="max-w-24 truncate font-medium text-muted">
+                      {building.name}
+                    </span>
+                  )}
                 </span>
                 {active && edit && (
                   <button
@@ -191,22 +216,36 @@ export function SiteMap() {
           })}
         </Viewport>
         <div className="pointer-events-none absolute inset-0">
-          <div className="pointer-events-auto absolute top-3 right-3 flex gap-1">
-            <Button size="icon" aria-label="Verkleinern" onClick={() => viewRef.current?.zoomBy(0.85)}>
-              <ZoomOut size={18} />
+          <div className="pointer-events-auto absolute top-4 right-4 flex gap-1 rounded-xl border border-line bg-surface/95 p-1 shadow-control backdrop-blur-sm">
+            <Button
+              size="icon"
+              aria-label="Verkleinern"
+              onClick={() => viewRef.current?.zoomBy(0.85)}
+            >
+              <ZoomOut size={17} />
             </Button>
-            <Button className="min-w-16 tabular-nums" onClick={() => viewRef.current?.fit()}>
+            <Button
+              className="min-w-16 tabular-nums"
+              aria-label="Ansicht einpassen"
+              onClick={() => viewRef.current?.fit()}
+            >
               {zoomLabel}%
             </Button>
-            <Button size="icon" aria-label="Vergrößern" onClick={() => viewRef.current?.zoomBy(1.18)}>
-              <ZoomIn size={18} />
+            <Button
+              size="icon"
+              aria-label="Vergrößern"
+              onClick={() => viewRef.current?.zoomBy(1.18)}
+            >
+              <ZoomIn size={17} />
             </Button>
           </div>
-          <div className="pointer-events-none absolute bottom-3 left-3 hidden items-center gap-3 rounded-sm bg-surface/90 px-2 py-1 text-xs text-muted md:flex">
+          <div className="pointer-events-none absolute bottom-4 left-4 hidden items-center gap-3 rounded-lg border border-line bg-surface/95 px-3 py-2 text-xs text-muted shadow-control backdrop-blur-sm md:flex">
             <span className="inline-flex items-center gap-1">
-              <i className="inline-block h-3 w-3 border-2 border-ok bg-ok-soft" /> Etagen angelegt
+              <i className="inline-block h-2.5 w-2.5 rounded-sm border border-ok bg-ok-soft" />{" "}
+              Etage vorhanden
             </span>
-            <span>Scrollen zoomt · Ziehen verschiebt</span>
+            <span className="h-3 w-px bg-line" />
+            <span>Ziehen zum Verschieben · Scrollen zum Zoomen</span>
           </div>
         </div>
       </div>
@@ -293,7 +332,9 @@ function BuildingEditor({
         <Trash2 size={18} />
       </Button>
       <Modal open={ask} title={`${building.code} löschen?`} onClose={() => setAsk(false)}>
-        <p className="text-sm text-muted">Alle Etagen, Tische und Zuordnungen in diesem Gebäude gehen verloren.</p>
+        <p className="text-sm text-muted">
+          Alle Etagen, Tische und Zuordnungen in diesem Gebäude gehen verloren.
+        </p>
         <div className="mt-4 flex justify-end gap-2">
           <Button onClick={() => setAsk(false)}>Abbrechen</Button>
           <Button
@@ -343,7 +384,13 @@ function AddBuildingDialog({
           }
         }}
       >
-        <Field label="Kürzel" value={code} onChange={(e) => setCode(e.target.value)} placeholder="G6" autoFocus />
+        <Field
+          label="Kürzel"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          placeholder="G6"
+          autoFocus
+        />
         <Field
           label="Bezeichnung"
           value={name}

@@ -52,7 +52,10 @@ export function bindDrag(
       started = true;
       handlers.onStart?.();
     }
-    handlers.onMove(((ev.clientX - sx) / rect.width) * 100, ((ev.clientY - sy) / rect.height) * 100);
+    handlers.onMove(
+      ((ev.clientX - sx) / rect.width) * 100,
+      ((ev.clientY - sy) / rect.height) * 100,
+    );
   };
   const up = () => {
     window.removeEventListener("pointermove", move);
@@ -68,6 +71,7 @@ type ViewportProps = {
   worldH: number;
   fitKey?: string;
   className?: string;
+  worldClassName?: string;
   onTap?: (point: { x: number; y: number }) => void;
   onMarquee?: (rect: RectPct) => void;
   onZoom?: (zoom: number) => void;
@@ -75,7 +79,7 @@ type ViewportProps = {
 };
 
 export const Viewport = forwardRef<ViewportHandle, ViewportProps>(function Viewport(
-  { worldW, worldH, fitKey, className, onTap, onMarquee, onZoom, children },
+  { worldW, worldH, fitKey, className, worldClassName, onTap, onMarquee, onZoom, children },
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -297,15 +301,12 @@ export const Viewport = forwardRef<ViewportHandle, ViewportProps>(function Viewp
     >
       <div
         data-world
-        className="absolute top-0 left-0 border border-line-strong bg-surface"
+        className={clsx("absolute top-0 left-0 border border-line-strong", worldClassName)}
         style={{
           width: worldW,
           height: worldH,
           transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           transformOrigin: "0 0",
-          backgroundImage:
-            "linear-gradient(to right, var(--color-line) 1px, transparent 1px), linear-gradient(to bottom, var(--color-line) 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
         }}
       >
         {children}
