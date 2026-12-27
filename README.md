@@ -4,7 +4,7 @@
 
 <h1 align="center">ZIEGLER Campus Navi</h1>
 
-<p align="center">Web application for the site map, floors, desks, and people directory of Werk Giengen at Albert Ziegler GmbH. Campus data stays in the browser.</p>
+<p align="center">Web application for the site map, floors, desks, and people directory of a sample industrial campus (demo). Campus data stays in the browser.</p>
 
 <p align="center">
   <a href="#readme-en"><img alt="English" src="https://img.shields.io/badge/English-EN-0F766E?style=for-the-badge" /></a>
@@ -24,7 +24,7 @@
 
 ### Overview
 
-ZIEGLER Campus Navi shows a two-dimensional site map, opens a building onto its floors, and keeps desks, rooms, and zones with the people assigned to them. The default site in the built-in seed data is Werk Giengen. The page language is German (`html lang="de"`).
+ZIEGLER Campus Navi shows a two-dimensional site map, opens a building onto its floors, and keeps desks, rooms, and zones with the people assigned to them. The default site in the built-in seed data is a sample campus site. The page language is German (`html lang="de"`).
 
 Edits are stored in the browser. Publishing the application does not by itself give every user the same campus database. The seed footprints and sample people are starting data, not a confirmed drawing or directory.
 
@@ -96,7 +96,7 @@ Other scripts in `package.json`:
 
 ### Überblick
 
-ZIEGLER Campus Navi zeigt einen zweidimensionalen Lageplan, öffnet ein Gebäude auf seine Etagen und hält Arbeitsplätze, Räume und Zonen samt zugeordneter Personen. Der vorgegebene Standort in den mitgelieferten Startdaten ist Werk Giengen. Die Seitensprache ist Deutsch (`html lang="de"`).
+ZIEGLER Campus Navi zeigt einen zweidimensionalen Lageplan, öffnet ein Gebäude auf seine Etagen und hält Arbeitsplätze, Räume und Zonen samt zugeordneter Personen. Der vorgegebene Standort in den mitgelieferten Startdaten ist a sample campus site. Die Seitensprache ist Deutsch (`html lang="de"`).
 
 Änderungen bleiben im Browser. Die Veröffentlichung der Anwendung erzeugt nicht von selbst für alle Benutzer dieselbe Campus-Datenbank. Die Startumrisse und Beispielpersonen sind Anfangsdaten, keine bestätigte Zeichnung oder ein bestätigtes Verzeichnis.
 
@@ -168,7 +168,7 @@ Weitere Skripte in `package.json`:
 
 ### 概述
 
-ZIEGLER Campus Navi 用于查看 Albert Ziegler GmbH 旗下 Werk Giengen 的二维厂区地图、楼层、工位和人员目录。默认种子数据中的园区是 Werk Giengen。页面语言为德文（`html lang="de"`）。
+ZIEGLER Campus Navi 用于查看示例厂区的二维厂区地图、楼层、工位和人员目录。默认种子数据中的园区是 a sample campus site。页面语言为德文（`html lang="de"`）。
 
 编辑结果保存在浏览器中。仅仅部署应用，并不会让所有用户共享同一份园区数据库。内置建筑轮廓和示例人员是初始数据，不是已经确认的图纸或通讯录。
 
